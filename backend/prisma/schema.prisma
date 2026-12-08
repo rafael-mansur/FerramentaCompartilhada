@@ -23,18 +23,83 @@ enum StatusReserva {
   CONCLUIDA
 }
 
+enum MotivoDenuncia {
+  FERRAMENTA_NAO_DEVOLVIDA
+  ANUNCIO_DIVERGENTE
+  COBRANCA_INDEVIDA
+  COMPORTAMENTO_INADEQUADO
+  OUTRO
+}
+
+enum StatusDenuncia {
+  ABERTA
+  EM_ANALISE
+  RESOLVIDA
+  IMPROCEDENTE
+}
+
+enum PapelUsuario {
+  USUARIO
+  ADMIN
+}
+
+enum StatusConta {
+  ATIVA
+  SUSPENSA_TEMPORARIA
+  SUSPENSA_PERMANENTE
+}
+
+enum TipoModeracao {
+  ADVERTENCIA
+  SUSPENSAO_TEMPORARIA
+  SUSPENSAO_PERMANENTE
+  REATIVACAO
+  DENUNCIA_EM_ANALISE
+  DENUNCIA_RESOLVIDA
+  DENUNCIA_IMPROCEDENTE
+}
+
+enum TipoNotificacao {
+  NOVA_SOLICITACAO
+  RESERVA_APROVADA
+  RESERVA_RECUSADA
+  RESERVA_CANCELADA
+  RESERVA_CONCLUIDA
+  AVALIACAO_USUARIO
+  AVALIACAO_ANUNCIO
+  DENUNCIA_RECEBIDA
+  DENUNCIA_ATUALIZADA
+  ADVERTENCIA
+  SUSPENSAO
+  REATIVACAO
+}
+
 model Usuario {
   id          Int          @id @default(autoincrement())
   nome        String
   email       String       @unique
   telefone    String?
   senhaHash   String?
+  fotoUrl     String?
   bairro      String?
+  papel       PapelUsuario @default(USUARIO)
+  statusConta StatusConta @default(ATIVA)
+  suspensoAte DateTime?
+  motivoSuspensao String? @db.VarChar(2000)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   ferramentas Ferramenta[]
   reservas    Reserva[]
   sessoes     Sessao[]
+  avaliacoesFeitas    AvaliacaoUsuario[] @relation("AvaliadorUsuario")
+  avaliacoesRecebidas AvaliacaoUsuario[] @relation("UsuarioAvaliado")
+  avaliacoesAnuncios AvaliacaoAnuncio[]
+  denunciasEnviadas   DenunciaUsuario[] @relation("Denunciante")
+  denunciasRecebidas  DenunciaUsuario[] @relation("Denunciado")
+  notificacoes       Notificacao[]
+  moderacoesAplicadas AcaoModeracao[] @relation("AdministradorAcao")
+  moderacoesRecebidas AcaoModeracao[] @relation("UsuarioModerado")
+  denunciasAnalisadas DenunciaUsuario[] @relation("AdministradorDenuncia")
 }
 
 model Sessao {
@@ -77,6 +142,7 @@ model Ferramenta {
   categoria      Categoria  @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
   proprietario   Usuario    @relation(fields: [proprietarioId], references: [id], onDelete: Restrict)
   reservas       Reserva[]
+  avaliacoes     AvaliacaoAnuncio[]
 
   @@index([categoriaId])
   @@index([proprietarioId])
@@ -95,7 +161,102 @@ model Reserva {
   updatedAt     DateTime      @updatedAt
   ferramenta    Ferramenta    @relation(fields: [ferramentaId], references: [id], onDelete: Restrict)
   solicitante   Usuario       @relation(fields: [solicitanteId], references: [id], onDelete: Restrict)
+  avaliacoesUsuarios AvaliacaoUsuario[]
+  avaliacaoAnuncio   AvaliacaoAnuncio?
+  denuncias         DenunciaUsuario[]
+  notificacoes      Notificacao[]
 
   @@index([ferramentaId, status, dataRetirada, dataDevolucao])
   @@index([solicitanteId])
+}
+
+model AvaliacaoUsuario {
+  id          Int      @id @default(autoincrement())
+  reservaId   Int
+  avaliadorId Int
+  avaliadoId  Int
+  nota        Int
+  comentario  String?  @db.VarChar(500)
+  createdAt   DateTime @default(now())
+  reserva     Reserva  @relation(fields: [reservaId], references: [id], onDelete: Restrict)
+  avaliador   Usuario  @relation("AvaliadorUsuario", fields: [avaliadorId], references: [id], onDelete: Restrict)
+  avaliado    Usuario  @relation("UsuarioAvaliado", fields: [avaliadoId], references: [id], onDelete: Restrict)
+
+  @@unique([reservaId, avaliadorId])
+  @@index([avaliadoId, createdAt])
+}
+
+model AvaliacaoAnuncio {
+  id           Int      @id @default(autoincrement())
+  reservaId    Int      @unique
+  avaliadorId  Int
+  ferramentaId Int
+  nota         Int
+  comentario   String?  @db.VarChar(500)
+  createdAt    DateTime @default(now())
+  reserva      Reserva  @relation(fields: [reservaId], references: [id], onDelete: Restrict)
+  avaliador    Usuario  @relation(fields: [avaliadorId], references: [id], onDelete: Restrict)
+  ferramenta   Ferramenta @relation(fields: [ferramentaId], references: [id], onDelete: Restrict)
+
+  @@index([ferramentaId, createdAt])
+}
+
+model DenunciaUsuario {
+  id            Int            @id @default(autoincrement())
+  reservaId     Int
+  denuncianteId Int
+  denunciadoId  Int
+  motivo        MotivoDenuncia
+  descricao     String         @db.VarChar(2000)
+  status        StatusDenuncia @default(ABERTA)
+  createdAt     DateTime       @default(now())
+  resolucaoMotivo String? @db.VarChar(2000)
+  resolvidaEm DateTime?
+  resolvidaPorId Int?
+  reserva       Reserva        @relation(fields: [reservaId], references: [id], onDelete: Restrict)
+  denunciante   Usuario        @relation("Denunciante", fields: [denuncianteId], references: [id], onDelete: Restrict)
+  denunciado    Usuario        @relation("Denunciado", fields: [denunciadoId], references: [id], onDelete: Restrict)
+  resolvidaPor   Usuario? @relation("AdministradorDenuncia", fields: [resolvidaPorId], references: [id], onDelete: Restrict)
+  moderacoes    AcaoModeracao[]
+  notificacoes  Notificacao[]
+
+  @@unique([reservaId, denuncianteId])
+  @@index([denunciadoId, status])
+  @@index([denuncianteId, createdAt])
+}
+
+model AcaoModeracao {
+  id Int @id @default(autoincrement())
+  administradorId Int
+  usuarioId Int
+  denunciaId Int?
+  tipo TipoModeracao
+  motivo String @db.VarChar(2000)
+  suspensoAte DateTime?
+  createdAt DateTime @default(now())
+  administrador Usuario @relation("AdministradorAcao", fields: [administradorId], references: [id], onDelete: Restrict)
+  usuario Usuario @relation("UsuarioModerado", fields: [usuarioId], references: [id], onDelete: Restrict)
+  denuncia DenunciaUsuario? @relation(fields: [denunciaId], references: [id], onDelete: Restrict)
+
+  @@index([usuarioId, createdAt])
+  @@index([denunciaId])
+}
+
+model Notificacao {
+  id Int @id @default(autoincrement())
+  usuarioId Int
+  tipo TipoNotificacao
+  titulo String @db.VarChar(120)
+  mensagem String @db.VarChar(2400)
+  reservaId Int?
+  denunciaId Int?
+  lidaEm DateTime?
+  createdAt DateTime @default(now())
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  reserva Reserva? @relation(fields: [reservaId], references: [id], onDelete: SetNull)
+  denuncia DenunciaUsuario? @relation(fields: [denunciaId], references: [id], onDelete: SetNull)
+
+  @@index([usuarioId, lidaEm, createdAt])
+  @@index([reservaId])
+  @@index([denunciaId])
 }

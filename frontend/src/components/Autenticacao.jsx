@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../services/api.js';
 import { Aviso } from './Marketplace.jsx';
 
-export default function Autenticacao({ entrou }) {
+export default function Autenticacao({ entrou, aviso }) {
   const [cadastro, setCadastro] = useState(false);
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -19,6 +19,7 @@ export default function Autenticacao({ entrou }) {
       <p className="eyebrow">Sua comunidade começa aqui</p>
       <h2 id="auth-title">{cadastro ? 'Crie sua conta' : 'Bem-vindo de volta'}</h2>
       <p className="muted">{cadastro ? 'Preencha seus dados para começar a compartilhar.' : 'Entre na sua conta para acessar as ferramentas.'}</p>
+      {aviso && <p className="notice notice-error" role="alert">{aviso}</p>}
       <form key={String(cadastro)} className="auth-form" onSubmit={async (e) => {
         e.preventDefault(); setErro(''); setOcupado(true);
         const body = Object.fromEntries(new FormData(e.currentTarget));

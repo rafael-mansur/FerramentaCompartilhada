@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
+import { Nota, Avaliacoes, InteracoesReserva } from './Reputacao.jsx';
 
 export const brl = (valor) => Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBr = (valor) => valor.slice(0, 10).split('-').reverse().join('/');
@@ -53,7 +54,7 @@ export function Catalogo({ categorias, revisao, abrir }) {
     <div className="tool-grid">{estado.dados?.map((item) => <article className="tool-card" key={item.id}>
       <img src={item.imagemUrl} alt={item.titulo} />
       <div className="tool-content"><p className="eyebrow">{item.categoria.nome}</p><h3>{item.titulo}</h3>
-        <p>{item.bairro} · {item.cidade}</p><p className="price">{item.modalidade === 'EMPRESTIMO' ? 'Grátis · mesma data' : `${brl(item.precoDiaria)} / dia`}</p>
+        <p>{item.bairro} · {item.cidade}</p><Nota resumo={item.avaliacao} /><p className="price">{item.modalidade === 'EMPRESTIMO' ? 'Grátis · mesma data' : `${brl(item.precoDiaria)} / dia`}</p>
         <button onClick={() => abrir(item.id)}>Ver detalhes</button></div>
     </article>)}</div>
   </section>;
@@ -130,7 +131,7 @@ export function Detalhes({ id, usuarioId, revisao, atualizado }) {
   const diarias = inicio && fim ? Math.round((Date.parse(fim) - Date.parse(inicio)) / 86400000) + 1 : 0;
   return <section className="detail"><img className="detail-image" src={item.imagemUrl} alt={item.titulo} />
     <div><p className="eyebrow">{item.categoria.nome}</p><h2>{item.titulo}</h2><p className="description">{item.descricao}</p>
-      <p>{item.bairro} · {item.cidade}</p><p>Proprietário: {item.proprietario.nome}</p>
+      <p>{item.bairro} · {item.cidade}</p><p>Proprietário: {item.proprietario.nome}</p><Nota resumo={item.proprietario.avaliacao} vazio="Proprietário ainda sem avaliações" />
       <p className="price">{gratis ? 'Grátis · retirada e devolução na mesma data' : `${brl(item.precoDiaria)} por diária`}</p>
       {Number(usuarioId) === item.proprietario.id ? <p>Esta ferramenta é sua. Gerencie-a em Meus anúncios.</p> : <form className="booking" onSubmit={async (e) => {
         e.preventDefault(); setErro(''); setOcupado(true);
@@ -145,6 +146,8 @@ export function Detalhes({ id, usuarioId, revisao, atualizado }) {
         <p className="muted">O total é confirmado pelo servidor. O pedido depende de aprovação; não há pagamento online.</p>
         <Aviso erro={erro} /><button disabled={ocupado || !usuarioId}>{ocupado ? 'Enviando…' : 'Solicitar reserva'}</button>
       </form>}
+      <details className="reviews-section"><summary>Avaliações do anúncio</summary><Avaliacoes ferramentaId={item.id} /></details>
+      <details className="reviews-section"><summary>Avaliações de {item.proprietario.nome}</summary><Avaliacoes usuarioId={item.proprietario.id} /></details>
     </div>
   </section>;
 }
@@ -156,7 +159,7 @@ export function MeusAnuncios({ usuarioId, revisao, editar, atualizado }) {
   return <section><h2>Meus anúncios</h2><Estado {...estado} /><Aviso erro={erro} />
     {estado.dados?.length === 0 && <p className="empty">Você ainda não anunciou ferramentas.</p>}
     <div className="list">{estado.dados?.map((item) => <article className="list-item" key={item.id}>
-      <div><h3>{item.titulo}</h3><p>{item.ativa ? 'Ativo' : 'Desativado'} · {item.modalidade === 'EMPRESTIMO' ? 'Grátis' : `${brl(item.precoDiaria)} / dia`}</p>
+      <div><h3>{item.titulo}</h3><Nota resumo={item.avaliacao} /><p>{item.ativa ? 'Ativo' : 'Desativado'} · {item.modalidade === 'EMPRESTIMO' ? 'Grátis' : `${brl(item.precoDiaria)} / dia`}</p>
         <p>{item.logradouro}, {item.numero} · {item.bairro}, {item.cidade}/{item.uf}</p></div>
       <div className="actions"><button className="secondary" onClick={() => editar(item)}>Editar</button>
         {item.ativa && <button disabled={ocupado} onClick={async () => {
@@ -180,8 +183,8 @@ export function Reservas({ recebidas, usuarioId, revisao, atualizado }) {
   }
   return <section><h2>{recebidas ? 'Solicitações recebidas' : 'Minhas reservas'}</h2><Estado {...estado} /><Aviso erro={erro} />
     {estado.dados?.length === 0 && <p className="empty">Nenhuma reserva por aqui ainda.</p>}
-    <div className="list">{estado.dados?.map((item) => <article className="list-item" key={item.id}>
-      <div><span className={`badge badge-${item.status.toLowerCase()}`}>{nomesStatus[item.status]}</span><h3>{item.ferramenta.titulo}</h3>
+    <div className="list">{estado.dados?.map((item) => <article className="list-item reservation-item" key={item.id}>
+      <div className="reservation-info"><span className={`badge badge-${item.status.toLowerCase()}`}>{nomesStatus[item.status]}</span><h3>{item.ferramenta.titulo}</h3>
         <p>{recebidas ? `Solicitante: ${item.solicitante.nome}` : `Proprietário: ${item.ferramenta.proprietario.nome}`}</p>
         <p>{dataBr(item.dataRetirada)} a {dataBr(item.dataDevolucao)} · {item.diarias} diária(s) · {brl(item.valorTotal)}</p>
         {item.endereco && <p className="address">Retirada: {item.endereco.logradouro}, {item.endereco.numero}{item.endereco.complemento ? `, ${item.endereco.complemento}` : ''} · {item.endereco.bairro}, {item.endereco.cidade}/{item.endereco.uf} · CEP {item.endereco.cep}</p>}
@@ -193,6 +196,7 @@ export function Reservas({ recebidas, usuarioId, revisao, atualizado }) {
           <button className="secondary" disabled={ocupado} onClick={() => agir(item.id, 'cancelar')}>Cancelar reserva</button>
         </>}
       </div>
+      <InteracoesReserva reserva={item} usuarioId={usuarioId} atualizado={atualizado} />
     </article>)}</div>
   </section>;
 }

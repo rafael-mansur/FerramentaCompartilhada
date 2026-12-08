@@ -17,6 +17,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
     "db:seed": "prisma db seed",
+    "admin:configure": "node --env-file=.env scripts/configure-admin.js",
     "test:db": "node --env-file=.env --test test/database.test.js",
     "test": "node --env-file=.env --test test/*.test.js"
   },

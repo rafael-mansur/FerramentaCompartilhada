@@ -2,6 +2,10 @@ import express from 'express';
 import { getPrisma } from './lib/prisma.js';
 import marketplace from './routes/marketplace.js';
 import autenticacao from './routes/autenticacao.js';
+import perfil from './routes/perfil.js';
+import reputacao from './routes/reputacao.js';
+import administracao from './routes/administracao.js';
+import notificacoes from './routes/notificacoes.js';
 import { verificarOrigem } from './middlewares/autenticacao.js';
 import { pastaUploads } from './middlewares/capa.js';
 
@@ -29,6 +33,10 @@ app.get('/api/health/db', async (_req, res) => {
 });
 
 app.use('/api/auth', autenticacao);
+app.use('/api/perfil', perfil);
+app.use('/api/admin', administracao);
+app.use('/api/notificacoes', notificacoes);
+app.use('/api', reputacao);
 app.use('/api', marketplace);
 
 app.use((_req, res) => {
@@ -38,8 +46,13 @@ app.use((_req, res) => {
   });
 });
 
-app.use((err, _req, res, _next) => {
+app.use((err, req, res, _next) => {
   if (err.name === 'MulterError') {
+    if (req.path.startsWith('/api/perfil/foto')) {
+      const mensagem = err.code === 'LIMIT_FILE_SIZE' ? 'A foto deve ter no máximo 5 MB.'
+        : err.code === 'TIPO_IMAGEM_INVALIDO' ? 'Envie uma foto JPG, PNG ou WebP.' : 'Envie somente uma imagem no campo foto.';
+      return res.status(400).json({ erro: 'FOTO_INVALIDA', mensagem });
+    }
     const mensagem = err.code === 'LIMIT_FILE_SIZE' ? 'A capa deve ter no máximo 5 MB.'
       : err.code === 'TIPO_IMAGEM_INVALIDO' ? 'Envie uma capa JPG, PNG ou WebP.' : 'Envie somente uma imagem de capa no campo capa.';
     return res.status(400).json({ erro: 'CAPA_INVALIDA', mensagem });

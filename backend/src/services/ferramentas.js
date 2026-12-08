@@ -1,6 +1,8 @@
 import { getPrisma } from '../lib/prisma.js';
 import { exigir, idValido, texto, dinheiro } from '../utils/validacao.js';
 import { gravarCapa, removerCapa } from '../middlewares/capa.js';
+import { avaliacoesAnuncios, avaliacaoUsuario } from './estatisticas.js';
+import { contasDisponiveis } from '../utils/status-conta.js';
 
 export const imagens = ['/imagens/furadeira.svg', '/imagens/escada.svg', '/imagens/jardinagem.svg'];
 export const relacoesFerramenta = {
@@ -45,7 +47,7 @@ function validarAnuncio(body) {
 }
 
 export async function listarFerramentas(query) {
-  const where = { ativa: true };
+  const where = { ativa: true, proprietario: contasDisponiveis() };
   if (query.nome) where.titulo = { contains: texto(query.nome, 'Busca', 100), mode: 'insensitive' };
   if (query.bairro) where.bairro = { contains: texto(query.bairro, 'Bairro', 100), mode: 'insensitive' };
   if (query.categoriaId) where.categoriaId = idValido(query.categoriaId);
@@ -54,17 +56,21 @@ export async function listarFerramentas(query) {
     where.modalidade = query.modalidade;
   }
   const itens = await getPrisma().ferramenta.findMany({ where, include: relacoesFerramenta, orderBy: { id: 'desc' } });
-  return itens.map(ferramentaPublica);
+  const notas = await avaliacoesAnuncios(itens.map(item => item.id));
+  return itens.map(item => ({ ...ferramentaPublica(item), avaliacao: notas[item.id] }));
 }
 
 export async function detalharFerramenta(id) {
-  const item = await getPrisma().ferramenta.findUnique({ where: { id }, include: relacoesFerramenta });
+  const item = await getPrisma().ferramenta.findFirst({ where: { id, proprietario: contasDisponiveis() }, include: relacoesFerramenta });
   exigir(item?.ativa, 'Ferramenta não encontrada ou desativada.', 404, 'NAO_ENCONTRADO');
-  return ferramentaPublica(item);
+  const [notas, notaProprietario] = await Promise.all([avaliacoesAnuncios([id]), avaliacaoUsuario(item.proprietarioId)]);
+  return { ...ferramentaPublica(item), avaliacao: notas[id], proprietario: { ...item.proprietario, avaliacao: notaProprietario } };
 }
 
-export function minhasFerramentas(proprietarioId) {
-  return getPrisma().ferramenta.findMany({ where: { proprietarioId }, include: relacoesFerramenta, orderBy: { id: 'desc' } });
+export async function minhasFerramentas(proprietarioId) {
+  const itens = await getPrisma().ferramenta.findMany({ where: { proprietarioId }, include: relacoesFerramenta, orderBy: { id: 'desc' } });
+  const notas = await avaliacoesAnuncios(itens.map(item => item.id));
+  return itens.map(item => ({ ...item, avaliacao: notas[item.id] }));
 }
 
 export async function salvarFerramenta(body, usuarioId, id, arquivo) {

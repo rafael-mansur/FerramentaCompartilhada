@@ -10,8 +10,18 @@ FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de fer
 - Todas as rotas do marketplace exigem sessão; identidade vem do cookie, nunca de header/ID enviado pelo cliente.
 - Senhas usam scrypt com salt; sessões persistem no PostgreSQL por 8 horas e são revogadas no logout.
 - Ana e Bruno são contas de teste completas, com os mesmos IDs e dados anteriores.
-- Autorização atual: commit de login, cadastro, ajuste de senha e cinco Markdown com autor Wendell-Aurelio <aureliowendell69@gmail.com>; título solicitado: `feat: adiciona login e cadastro`. Preservar a identidade do committer. O push foi solicitado posteriormente, mas não foi executado por recusa de permissão no ambiente; a revisão permanece local.
-- Consulte a seção 20 da documentação-mestre para a evolução atual; referências antigas a perfis demo são históricas.
+- Login/cadastro foram publicados em main no commit 0146f6a, com autoria de Wendell-Aurelio, após nova autorização de envio (IA-28). Essa autorização foi concluída; não se estende automaticamente a novas alterações.
+- Meu perfil está implementado localmente: editar nome/e-mail/telefone, enviar/substituir/remover foto e trocar senha com confirmação. Trocar e-mail ou senha exige senha atual, revoga as demais sessões e renova a atual.
+- Foto opcional JPG/PNG/WebP até 5 MB em uploads; banco armazena fotoUrl. Edição usa exclusivamente a conta da sessão.
+- Avaliações reais de usuário e anúncio implementadas: notas inteiras 1–5 e comentário opcional até 500; somente reservas concluídas. Ambos avaliam o outro participante uma vez por reserva; somente solicitante avalia anúncio, separadamente. Médias vêm do banco, nunca do formulário.
+- Denúncias continuam privadas: usuário só consulta as enviadas por ele; ADMIN pode consultar todas e decidir. Não há punição automática por quantidade de denúncias ou alteração automática de notas.
+- Administração e notificações foram autorizadas e implementadas: papel ADMIN somente pelo banco/provisionamento local; cadastro e perfil nunca promovem contas. Motivo obrigatório nas decisões, auditoria e notificações na mesma transação.
+- Advertência gera mensagem ao usuário. Suspensão temporária/permanente revoga sessões e bloqueia login com motivo/prazo; temporária expira automaticamente. Administrador pode reativar; contas ADMIN são protegidas contra penalidades pela API.
+- Notificações pessoais: reservas, avaliações, decisões/advertências e suspensões; leitura individual/todas, paginação e atualização a cada 30 segundos/foco. Sempre filtrar pelo usuário da sessão.
+- Administrador local: e-mail admin@adm.com; senha somente em ADMIN_PASSWORD no backend/.env ignorado. Não copiar senha funcional para código, exemplos ou documentação. Configure com npm.cmd run admin:configure; não promover automaticamente conta comum com o mesmo e-mail.
+- IA-32 autoriza consolidar todas as melhorias locais e os cinco Markdown em um novo commit: Wendell-Aurelio <aureliowendell69@gmail.com> como autor e Rafael <rafaelmansur340@gmail.com> como coautor explícito via Co-authored-by. Manter Rafael como committer, sem alterar configuração global ou histórico anterior.
+- Preparar o commit local para envio; esta solicitação não inclui executar push. O último envio confirmado continua sendo 0146f6a; conferir novamente o remoto antes de publicar.
+- Consulte as seções 20–23 da documentação-mestre para a evolução atual; referências antigas a administrador adiado são históricas.
 
 ## Documentação
 - Consulte DOCUMENTACAO_MESTRE.md, nesta pasta docs, para entender os requisitos e a arquitetura.

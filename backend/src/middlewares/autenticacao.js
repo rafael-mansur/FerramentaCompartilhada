@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { getPrisma } from '../lib/prisma.js';
 import { exigir } from '../utils/validacao.js';
+import { exigirContaAtiva } from '../utils/status-conta.js';
 
 export const nomeCookie = 'fc_sessao';
 export const duracaoSessao = 8 * 60 * 60 * 1000;
-export const usuarioSeguro = { id: true, nome: true, email: true, telefone: true };
+export const usuarioSeguro = { id: true, nome: true, email: true, telefone: true, fotoUrl: true, papel: true };
 const opcoesCookie = () => ({ httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/' });
 export const hashToken = (token) => createHash('sha256').update(token).digest('hex');
 
@@ -32,14 +33,20 @@ export async function iniciarSessao(req, res, usuarioId, db = getPrisma()) {
 
 export async function exigirAutenticacao(req, res, next) {
   const token = tokenCookie(req);
-  const sessao = token && await getPrisma().sessao.findUnique({ where: { tokenHash: hashToken(token) }, include: { usuario: { select: usuarioSeguro } } });
+  const sessao = token && await getPrisma().sessao.findUnique({ where: { tokenHash: hashToken(token) }, include: { usuario: { select: { ...usuarioSeguro, statusConta: true, suspensoAte: true, motivoSuspensao: true } } } });
   if (!sessao || sessao.expiraEm <= new Date()) {
     if (sessao) await getPrisma().sessao.deleteMany({ where: { tokenHash: sessao.tokenHash } });
     res.clearCookie(nomeCookie, opcoesCookie());
     exigir(false, 'Entre na sua conta para continuar.', 401, 'NAO_AUTENTICADO');
   }
-  req.usuario = sessao.usuario;
+  exigirContaAtiva(sessao.usuario);
+  req.usuario = Object.fromEntries(Object.keys(usuarioSeguro).map(chave => [chave, sessao.usuario[chave]]));
   res.set('Cache-Control', 'no-store');
+  next();
+}
+
+export function exigirAdministrador(req, _res, next) {
+  exigir(req.usuario.papel === 'ADMIN', 'Acesso exclusivo da administração.', 403, 'ADMIN_NECESSARIO');
   next();
 }
 

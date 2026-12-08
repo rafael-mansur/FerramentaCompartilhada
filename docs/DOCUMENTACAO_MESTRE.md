@@ -1,13 +1,13 @@
 # FerramentaCompartilhada — Documentação-mestre do projeto
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
-**Versão:** 1.4 — evolução para contas e autenticação reais  
+**Versão:** 1.8 — consolidação funcional e preparação do commit em coautoria  
 **Atualização:** 08/12/2026  
-**Situação atual:** cadastro, login, sessão e logout implementados localmente, substituindo os perfis demo. Marketplace exige autenticação. Dois usuários de teste completos preservam os IDs, anúncios e reservas anteriores. Migração aplicada; 28 testes aprovados e build React concluído. Telas de login/cadastro inspecionadas no Chrome; fluxo completo pelo navegador e celular ainda pendente. Commit local da evolução e dos cinco Markdown com autoria de Wendell-Aurelio; título atual solicitado: `feat: adiciona login e cadastro`. Push solicitado, mas não executado por recusa de permissão no ambiente. A seção 20 descreve a evolução atual; os checkpoints históricos descrevem estados anteriores.  
-**Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST   
+**Situação atual:** login/cadastro publicados em main no commit 0146f6a de Wendell-Aurelio. Perfil, reputação, denúncias, administração e notificações implementados localmente. Migrações aplicadas; 59 testes aprovados e build concluído. Conta administrativa solicitada criada; dados originais preservados (3 usuários comuns, 5 categorias, 6 anúncios, 11 reservas, 2 avaliações de pessoas, 1 de anúncio e 1 denúncia), acrescidos de um administrador. Seções 20–23 descrevem as funcionalidades. IA-32 autoriza a consolidação em commit local com Wendell como autor e Rafael como coautor explícito; envio remoto ainda pendente.  
+**Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
 
-> **LEIA PRIMEIRO — PARA AGENTES DE IA.** Este é o documento de referência do produto e de sua engenharia. Consulte o estado atual no cabeçalho, a retomada na seção **18** e a rastreabilidade na seção **19**. A seção **2.3** preserva um checkpoint histórico anterior à implementação, não o estado atual. O código do MVP já existe: não recrie backend, frontend ou banco. Resultados de testes estão em `TESTES.md`; prompts, erros e decisões da IA em `DOCUMENTACAO_IA.md`, nesta mesma pasta docs. Referências históricas aos Markdown na raiz correspondem à organização anterior. Preserve os requisitos e diferencie implementação, teste automatizado, relato do estudante e validação manual pendente.
+> **LEIA PRIMEIRO — PARA AGENTES DE IA.** Este é o documento de referência do produto e de sua engenharia. Consulte o estado atual no cabeçalho, a retomada na seção **18**, a rastreabilidade na seção **19** e as funcionalidades atuais nas seções **20–23**. A seção **2.3** preserva um checkpoint histórico anterior à implementação, não o estado atual. O código do MVP já existe: não recrie backend, frontend ou banco. Resultados de testes estão em `TESTES.md`; prompts, erros e decisões da IA em `DOCUMENTACAO_IA.md`, nesta mesma pasta docs. Referências históricas aos Markdown na raiz correspondem à organização anterior. Preserve os requisitos e diferencie implementação, teste automatizado, relato do estudante e validação manual pendente.
 
 ---
 
@@ -238,6 +238,15 @@ parte desta etapa; limites atuais constam na seção 20.
 | RF-18 | Demonstrar persistência | Dados permanecem no banco após reinicialização dos processos e contêiner. |
 | RF-19 | Informar outra categoria | Nome digitado é criado ou reutilizado ao salvar, sem diferenciar maiúsculas e espaços repetidos. |
 | RF-20 | Enviar capa do anúncio | Uma capa JPG/PNG/WebP até 5 MB pode ser enviada, visualizada antes de salvar e substituída na edição. |
+| RF-21 | Consultar/editar o próprio perfil | Nome, e-mail e telefone persistidos; e-mail único, senha atual exigida para trocá-lo; outra conta não é alterada. |
+| RF-22 | Foto de perfil | JPG/PNG/WebP até 5 MB com prévia, substituição, remoção e iniciais como alternativa; cabeçalho acompanha os dados salvos. |
+| RF-23 | Alterar senha | Senha atual e confirmação obrigatórias; nova senha de 8–100; sessões antigas revogadas e sessão atual renovada. |
+| RF-24 | Reputação da conta | Média real e total de avaliações recebidas, lista de notas/comentários; sem nota, “Ainda sem avaliações”. |
+| RF-25 | Avaliar participante/anúncio | Reserva concluída permite avaliação mútua de usuários e avaliação separada do anúncio pelo solicitante, uma vez por alvo/reserva. |
+| RF-26 | Denunciar usuário | Participante denuncia o outro em qualquer estado da reserva; motivo/descrição obrigatórios, acompanhamento privado e decisão por ADMIN; sem punição automática. |
+| RF-27 | Administrar usuários/denúncias | Papel ADMIN verificado na API; motivo, histórico e notificações nas decisões; nenhum acesso administrativo por cadastro comum. |
+| RF-28 | Advertir/suspender/reativar | Advertência comunicada; suspensões revogam sessões e bloqueiam login com motivo/prazo, sem apagar histórico. |
+| RF-29 | Notificações pessoais | Eventos de reservas/avaliações/moderação, contador, paginação e marcação de leitura, somente da própria conta. |
 
 **Situação da verificação:** os requisitos principais estão implementados e têm testes de integração. Isso não equivale à aprovação visual de todas as telas. Consulte a matriz em [TESTES.md](TESTES.md) para resultados e limites, especialmente RF-17/RF-18, e a seção 19 para localizar código e testes.
 
@@ -263,6 +272,12 @@ USUARIO (1) -------- (N) FERRAMENTA
 CATEGORIA (1) ------ (N) FERRAMENTA
 USUARIO (1) -------- (N) RESERVA [como solicitante]
 FERRAMENTA (1) ----- (N) RESERVA
+USUARIO (1) -------- (N) SESSAO
+RESERVA (1) ------- (N) AVALIACAO_USUARIO [uma por avaliador]
+RESERVA (1) ------- (0..1) AVALIACAO_ANUNCIO
+RESERVA (1) ------- (N) DENUNCIA_USUARIO [uma por denunciante]
+USUARIO (1) -------- (N) NOTIFICACAO [destinatário]
+USUARIO (1) -------- (N) ACAO_MODERACAO [administrador e alvo]
 ```
 
 ### 7.2 Entidades e campos implementados
@@ -271,8 +286,10 @@ FERRAMENTA (1) ----- (N) RESERVA
 
 - `id`: chave primária.
 - `nome`: texto obrigatório.
-- `email`: texto único para identificação demonstrativa.
+- `email`: texto único normalizado para autenticação real.
 - `telefone`, `senhaHash`: acrescentados em 08/12/2026; cadastro real exige ambos, com e-mail único normalizado. Detalhes da transição e de Sessao na seção 20.
+- `fotoUrl`: caminho opcional de foto em uploads, acrescentado pela migração de perfil; sem imagem, UI usa iniciais.
+- `papel`: USUARIO ou ADMIN; `statusConta`: ATIVA, SUSPENSA_TEMPORARIA ou SUSPENSA_PERMANENTE; `suspensoAte` e `motivoSuspensao` registram o bloqueio. Estado efetivo considera expiração temporária; detalhes na seção 23.
 - `bairro`: texto opcional para perfil.
 - `createdAt`, `updatedAt`: datas de auditoria.
 
@@ -306,7 +323,18 @@ FERRAMENTA (1) ----- (N) RESERVA
 - `status`: enum `PENDENTE`, `APROVADA`, `RECUSADA`, `CANCELADA`, `CONCLUIDA`.
 - `createdAt`, `updatedAt`.
 
-**Implementação verificável:** o esquema está em [schema.prisma](../backend/prisma/schema.prisma), e a migração inicial em `backend/prisma/migrations/20261110164237_init/migration.sql`. Valores usam Decimal(10,2), datas de reserva usam DATE e IDs usam inteiros autoincrementais. A prevenção de sobreposição é feita pelo serviço de reservas em transação, não por um índice isolado. Campos não nulos no banco não substituem a validação de texto obrigatório na API.
+**Entidades acrescentadas à estrutura inicial:**
+
+| Modelo | Dados e vínculos principais | Detalhes |
+|---|---|---|
+| Sessao | Hash do token como chave, usuário, criação e expiração; token bruto somente no cookie | Seção 20 |
+| AvaliacaoUsuario | Reserva, avaliador, avaliado, nota 1–5 e comentário; unicidade reserva/avaliador | Seção 22 |
+| AvaliacaoAnuncio | Reserva única, solicitante avaliador, ferramenta, nota 1–5 e comentário | Seção 22 |
+| DenunciaUsuario | Reserva, denunciante, denunciado, motivo, descrição, status e dados da resolução administrativa | Seções 22/23 |
+| AcaoModeracao | Administrador, usuário alvo, denúncia opcional, tipo, motivo, prazo e criação | Seção 23 |
+| Notificacao | Destinatário, tipo, título, mensagem, reserva/denúncia opcionais e data de leitura | Seção 23 |
+
+**Implementação verificável:** os dez modelos estão em [schema.prisma](../backend/prisma/schema.prisma), com cinco migrações em `backend/prisma/migrations/`. Valores usam Decimal(10,2), datas de reserva usam DATE e IDs usam inteiros autoincrementais, exceto a chave de Sessao. A prevenção de sobreposição é feita pelo serviço de reservas em transação, não por um índice isolado. Campos não nulos no banco não substituem a validação de texto obrigatório na API.
 
 ### 7.3 Integridade e exclusão
 
@@ -354,6 +382,7 @@ Reiniciar frontend/backend e contêiner sem excluir o volume do PostgreSQL. Anú
 | Página | Elementos necessários | Ações principais |
 |---|---|---|
 | Login/Cadastro | Formulários de entrada e criação de conta, mensagens de erro, mostrar senha | Entrar, cadastrar e alternar entre as duas telas |
+| Meu perfil | Foto/iniciais, dados pessoais, alteração de senha e avaliação ainda vazia | Salvar dados, enviar/remover foto e alterar senha |
 | 1. Início/Catálogo | Cabeçalho, busca, categorias, filtros, cartões com foto e selo Grátis/preço | Pesquisar e abrir detalhes |
 | 2. Detalhes/Reserva | Foto maior, descrição, categoria, proprietário, bairro/cidade, modalidade, datas, total | Enviar solicitação |
 | 3. Anunciar/Editar | Formulário, modalidade, preço condicional, imagem de referência e endereço completo | Salvar/editar |
@@ -386,7 +415,7 @@ NAVEGADOR
 
 **Ferramentas selecionadas:** VS Code (editor), Node.js 24 (runtime alvo), Express (servidor), nodemon (reinício em desenvolvimento), React + Vite (frontend), PostgreSQL 16, Docker Desktop + Compose, Prisma ORM (modelos/migrations), Thunder Client ou Postman (testes da API), Git/GitHub (versionamento), GitHub Projects (Kanban), ChatGPT/Work/Codex (assistência de IA), Figma opcional (protótipos).
 
-**Uso efetivo:** Codex foi utilizado para implementação e testes, conforme registros IA-09 a IA-17. Não é uma dependência da aplicação. Testes foram executados com o runner nativo do Node e requisições HTTP; não há comprovação de uso de Postman, Thunder Client ou Figma nesta implementação.
+**Uso efetivo:** Codex foi utilizado para implementação, testes e revisão documental, conforme registros IA-09 a IA-32. Não é uma dependência da aplicação. Testes foram executados com o runner nativo do Node e requisições HTTP; não há comprovação de uso de Postman, Thunder Client ou Figma nesta implementação.
 
 ### 10.2 Estrutura real do projeto (resumo da inspeção)
 
@@ -436,7 +465,7 @@ FerramentaCompartilhada/
 └── .gitignore
 ```
 
-**A árvore resume arquivos existentes.** Dependências, cliente Prisma gerado, builds, credenciais e conteúdo de uploads foram omitidos. As telas React estão em `App.jsx` e `components/Marketplace.jsx`; não existem pastas `pages/` ou documentos separados de requisitos/arquitetura, pois essas informações estão concentradas neste documento. Git local foi inicializado em main após autorização de publicação, com origin em `https://github.com/rafael-mansur/FerramentaCompartilhada.git`; o remoto estava vazio na inspeção. Evidências de commit/push ficam no IA-22.
+**A árvore resume arquivos existentes.** Dependências, cliente Prisma gerado, builds, credenciais e conteúdo de uploads foram omitidos. As telas React estão em `App.jsx` e nos componentes `Marketplace`, `Autenticacao`, `Perfil`, `Reputacao`, `Administracao` e `Notificacoes`; não existe pasta `pages/`. Requisitos e arquitetura estão concentrados neste documento. Origin aponta para `https://github.com/rafael-mansur/FerramentaCompartilhada.git`; publicações anteriores estão nos registros IA-22/28, e a preparação local atual no IA-32.
 
 `node_modules/`, `.env`, arquivos temporários e credenciais **não** entram no Git. `README.md` precisa conter pré-requisitos, versões, instalação, configuração de variáveis, migrações, dados de demonstração e como iniciar frontend/backend.
 
@@ -607,6 +636,17 @@ somente a esse commit, sem mudar a configuração global ou reescrever os commit
 anteriores. Essa informação registra a atribuição solicitada e o uso efetivo da
 IA; a revisão e a participação acadêmica continuam a ser documentadas pela dupla.
 O envio remoto não foi autorizado nesta solicitação.
+
+**Evolução posterior — IA-32:** a equipe solicitou consolidar perfil, reputação,
+denúncias, administração, notificações e documentação com os dois integrantes
+como autores. Para este novo commit, usar Wendell-Aurelio
+<aureliowendell69@gmail.com> como autor principal, Rafael
+<rafaelmansur340@gmail.com> no trailer `Co-authored-by` e como committer local.
+Título: `feat: adiciona perfil, avaliacoes, moderacao e notificacoes`.
+Isso registra coautoria explícita para o novo commit. No commit histórico de
+login, Rafael constava como committer, sem trailer de coautoria. Preservar esse
+histórico, a descrição do uso de IA e as contribuições efetivamente informadas.
+A solicitação atual prepara o commit local para envio, sem executar push.
 
 ---
 
@@ -789,7 +829,8 @@ por seletor demo foi substituída conforme seção 20 e registro IA-24.
 
 Backend, frontend, Compose, Prisma, migrações, seed e testes estão implementados.
 Use os comandos do README; não recrie arquivos ou diretórios. Cadastro/login
-reais foram adicionados em 08/12/2026; siga a seção 20 para a evolução atual.
+reais foram adicionados em 08/12/2026; perfil, avaliações/denúncias e administração/
+notificações também estão implementados. Siga as seções 20–23 para as regras atuais.
 Revisão manual e evidências acadêmicas ainda precisam de fechamento. O histórico das subseções
 18.1–18.3 abaixo foi escrito antes da implementação e não deve ser executado
 como lista atual de tarefas.
@@ -798,14 +839,15 @@ como lista atual de tarefas.
 |---|---|
 | Revisão manual da interface e código | Dupla executa o checklist de TESTES.md e registra cenário, data, resultado e correções. |
 | Responsáveis e contribuições | Informar nomes e atividades efetivas de cada integrante; a divisão da seção 13.1 é proposta. |
-| Git/GitHub | Primeiro envio confirmado em main, commit f6ae94a e evidência no IA-22. Manter commits futuros correspondentes a mudanças reais. |
+| Git/GitHub | Último envio confirmado em main: 0146f6a (IA-28), também conferido por ls-remote no IA-32. Novo commit local autorizado com Wendell como autor e Rafael como coautor explícito; push pendente. |
 | Kanban | Organizar tarefas reais e evidências do quadro; não simular datas nem um histórico que não ocorreu. |
 | Ensaio e persistência completa | Executar roteiro com reserva e reiniciar todos os processos sem remover volume; registrar resultado. |
 | Edital/prazo | PDF original não localizado no projeto; conferir os requisitos oficiais e a orientação atual com o professor. |
 
 Em 08/12/2026 o estudante reviu essa decisão e autorizou cadastro e login reais.
-A implementação atual está na seção 20. Não recrie o seletor demo nem publique
-estas mudanças no GitHub sem nova autorização.
+A implementação atual está nas seções 20–23. Não recrie o seletor demo. A
+autorização IA-32 cobre consolidar as melhorias e documentos em commit local;
+publique no GitHub somente após autorização de envio.
 
 **Histórico abaixo:** plano inicial anterior à implementação, preservado para
 entender o processo. A retomada atual é a subseção 18.0.
@@ -855,6 +897,11 @@ a matriz de resultados e as validações manuais pendentes ficam em TESTES.md.
 | RF-18 — persistência | `docker-compose.yml`; Prisma e migração inicial | Registro de diagnóstico e anúncios persistiram após reiniciar PostgreSQL; ensaio completo T-18 ainda pendente. |
 | RF-19 — categoria digitada | `salvarFerramenta`; formulário do anúncio | Teste “Outra categoria cria, reutiliza nome normalizado e permite editar e filtrar”. |
 | RF-20 — capa | `backend/src/middlewares/capa.js`; serviço de ferramentas; formulário e proxy Vite | Testes de upload, manutenção/substituição, bytes servidos e rejeições; prévia visual pendente. |
+| RF-21/22/23 — dados, foto e senha do perfil | `backend/src/services/perfil.js`; `middlewares/foto-perfil.js`; `utils/conta.js`; `frontend/src/components/Perfil.jsx` e `Avatar.jsx` | Nove testes em `backend/test/perfil.test.js`: propriedade, validação, rotação de sessões e uploads concorrentes; revisão visual completa pendente. |
+| RF-24/25 — reputação e avaliações | `backend/src/services/reputacao.js` e `estatisticas.js`; `frontend/src/components/Reputacao.jsx` e `Marketplace.jsx` | `backend/test/reputacao.test.js`: participação, conclusão, notas, médias separadas, duplicidade e concorrência. |
+| RF-26 — denúncias privadas | `backend/src/services/reputacao.js`; rotas de reputação; `Perfil.jsx` e `Reputacao.jsx` | `backend/test/reputacao.test.js`: alvo derivado, motivos, privacidade e unicidade; decisões cobertas também em `administracao.test.js`. |
+| RF-27/28 — administração e suspensões | `backend/src/services/administracao.js`; `utils/status-conta.js`; middleware de autenticação; `scripts/configure-admin.js`; `Administracao.jsx` | `backend/test/administracao.test.js`: papel consultado no banco, motivo, auditoria, revogação, expiração e decisões concorrentes; painel visual pendente. |
+| RF-29 — notificações pessoais | `backend/src/services/notificacoes.js`; serviços de reservas/reputação/administração; `frontend/src/components/Notificacoes.jsx` e `App.jsx` | `backend/test/administracao.test.js`: destinatários, transação, ausência de duplicação e leitura restrita; contador/polling visual pendente. |
 | RN-09 — endereço público | `ferramentaPublica` e `apresentar` no backend | Testes confirmam omissão pública e acesso do solicitante na aprovada. |
 | Execução Windows e erro de porta | `backend/src/server.js`; comandos no README | Teste de regressão de porta ocupada; registros IA-09/15. |
 
@@ -937,7 +984,7 @@ contas; o seed completo continua disponível para instalação nova.
 - Limite compartilhado login/cadastro: 30 tentativas por IP em 15 minutos, em memória. Reiniciar o processo reinicia esse limite; não é um limitador distribuído.
 - Dados autenticados e respostas de autenticação têm Cache-Control: no-store.
 - Rotas health continuam independentes; capas continuam acessíveis pelo caminho conhecido, assim como ilustrações. Esta etapa não implementa controle privado de mídia.
-- Recuperação/troca de senha, confirmação de e-mail/telefone, MFA, administração, edição de conta e implantação pública são futuras etapas.
+- Na conclusão desta etapa de login, recuperação/troca de senha e edição de conta eram futuras; a seção 21 registra a implementação posterior de edição e troca de senha. Recuperação sem a senha atual, confirmação de contatos, MFA, administração e implantação pública continuam futuras.
 
 Referências: [Node 24 crypto](https://nodejs.org/docs/latest-v24.x/api/crypto.html),
 [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html),
@@ -951,3 +998,239 @@ validado, cliente gerado e migração aplicada. Login das duas contas, leitura d
 próprios anúncios e logout validados via proxy Vite. Telas de login e cadastro e
 navegação entre elas inspecionadas no Chrome; não foi submetido cadastro/login
 pela interface nem validada largura de celular nesta conferência.
+
+## 21. Meu perfil — implementação local de 08/12/2026
+
+### 21.1 Escopo autorizado e situação do GitHub
+
+O estudante aprovou a proposta de Meu perfil antes de avaliações e denúncias.
+Esta melhoria integra a consolidação local autorizada no IA-32, com autoria e
+coautoria descritas na seção 13.4; envio remoto pendente. A evolução anterior de
+login/cadastro foi publicada após nova autorização, no commit
+0146f6acc54f0c33ec60073bedc69d2fb555d55a, autor Wendell-Aurelio (IA-28).
+As referências anteriores a tentativa recusada descrevem o histórico do IA-27.
+
+### 21.2 Comportamento
+
+- Acesso pela aba Meu perfil e pelo nome/foto do cabeçalho, com sessão válida.
+- GET/PUT sempre usam req.usuario.id; IDs, senhaHash, fotoUrl e avaliações enviados no corpo não selecionam outra conta nem sobrescrevem campos protegidos.
+- Nome, e-mail e telefone seguem as validações do cadastro. Nome/foto do cabeçalho são atualizados após salvar; cancelar alterações restaura o último dado salvo.
+- E-mail alterado exige senha atual e permanece único/normalizado. Novo e-mail passa a ser usado no login.
+- Alterar senha exige senha atual, nova senha e confirmação; 8–100 caracteres, exibindo somente o mínimo de 8.
+- Trocar e-mail/senha revoga todas as sessões da conta e cria outra para o navegador atual, dentro da mesma transação. Outros dispositivos precisam entrar novamente.
+- Login serializa a emissão de sessão com mudanças de credenciais; verifica se o e-mail/hash ainda correspondem ao que foi autenticado.
+- Foto opcional JPG/PNG/WebP até 5 MB; prévia antes de enviar, substituir/remover e cancelar escolha. Ausência/falha de imagem usa iniciais. Contatos não são acrescentados ao catálogo.
+- Área de avaliação: media=null e quantidade=0 na resposta; UI mostra “Ainda sem avaliações”. Não existe atribuição de estrelas ou denúncia nesta etapa, nem valor de nota editável.
+
+### 21.3 Modelo e API
+
+Migração adicional `20261208150000_perfil` acrescenta fotoUrl opcional a Usuario.
+Sem edição de migrações aplicadas, reset ou seed. Credenciais e dados anteriores
+permanecem; comparação de hashes/IDs confirmou 3 usuários, 5 categorias,
+6 ferramentas e 10 reservas preservados após migração e testes.
+
+| Rota | Dados e resultado |
+|---|---|
+| GET /api/perfil | id, nome, email, telefone, fotoUrl, createdAt, avaliacao vazia |
+| PUT /api/perfil | nome, email, telefone e senhaAtual se mudar e-mail; retorna perfil atualizado |
+| PUT /api/perfil/senha | senhaAtual, senhaNova, confirmacaoSenha; retorna perfil e renova cookie |
+| PUT /api/perfil/foto | multipart de uma imagem no campo foto; retorna perfil |
+| DELETE /api/perfil/foto | Remove a referência e o arquivo anterior sem uso; retorna perfil |
+
+Todas exigem autenticação e herdam a verificação de origem. Atualizações de dados
+e senha usam o limitador já existente, compartilhado com cadastro/login.
+Senha incorreta retorna 403 e duplicidade de e-mail 409; campos inválidos retornam
+400. Nenhuma resposta contém senhaHash ou token de sessão.
+
+### 21.4 Arquivos e consistência
+
+Rotas em routes/perfil.js, regras em services/perfil.js, validação de conta
+compartilhada em utils/conta.js e upload em middlewares/foto-perfil.js. Frontend:
+components/Perfil.jsx e Avatar.jsx, integrado ao App e estilos existentes.
+
+Uploads reutilizam o armazenamento local existente e validação básica por tipo e
+assinatura PNG/JPEG/WebP, sem decodificação completa ou redimensionamento.
+Mudanças da foto são serializadas por bloqueio da linha do usuário; falha de
+transação remove novo arquivo. Após salvar, arquivo anterior só é removido
+quando não referenciado por usuários ou ferramentas. Uploads seguem fora do Git.
+
+Respostas antigas de perfil/autenticação não devem restaurar a conta após
+logout nem sobrescrever nome/foto recém-salvos; App verifica a geração da sessão.
+O seed preserva foto e senha existentes. Confirmação de contato, recuperação de
+senha, perfil público, sistema real de avaliações e denúncias ficam futuros.
+
+### 21.5 Verificação
+
+Na entrega inicial do perfil, 37 testes aprovados, incluindo nove de perfil e os 28 anteriores. Build aprovado,
+schema válido, cliente gerado e migração aplicada. Cobertura: propriedade,
+validação, e-mail duplicado, senha atual, sessões, login com novas credenciais,
+foto enviada/mantida/substituída/removida, rejeições e uploads concorrentes.
+Tela de perfil inspecionada no Chrome; foto, edição e troca de senha verificadas
+por HTTP em registros exclusivos de teste. Submissões completas e tamanho de
+celular ainda precisam de revisão manual; não declarar aprovação da dupla.
+
+## 22. Avaliações e denúncias — evolução local de 08/12/2026
+
+Esta seção substitui a avaliação vazia fixa da entrega inicial do perfil.
+A equipe autorizou avaliações de usuários e anúncios e denúncias apenas contra
+usuários; login/painel administrativo e moderação foram adiados nessa fase e
+implementados posteriormente na seção 23. Esta melhoria integra o commit local
+autorizado no IA-32, com autoria/coautoria expressamente solicitadas (seção 13.4).
+O envio remoto permanece pendente.
+
+### 22.1 Regras de avaliações
+
+- Somente participantes de reserva CONCLUIDA podem avaliar, tanto aluguel quanto empréstimo gratuito.
+- Cada participante avalia o outro usuário uma vez por reserva; alvo derivado no servidor, sem autoavaliação.
+- Somente solicitante pode avaliar o anúncio, uma vez por reserva. Nota/comentário do anúncio são independentes dos da pessoa; uma reserva pode ter duas avaliações de pessoa e uma do anúncio.
+- Nota inteira 1–5; comentário opcional até 500 caracteres. Branco vira nulo. Avaliações enviadas não possuem rota de edição/exclusão por usuário.
+- Média calculada pelo banco sobre notas recebidas, arredondada para uma casa decimal; quantidade é número de avaliações, não número de avaliadores únicos. Sem notas, media=null e quantidade=0.
+- Perfil/avaliações de usuário mostram reputação da pessoa; catálogo/Meus anúncios mostram reputação do anúncio. Detalhes permitem consultar as duas listas separadas.
+- Listas visíveis a usuários autenticados, com nota/comentário/data e somente id/nome/foto do avaliador; não expõem contato, endereço, reserva ou denúncias.
+- Anúncio desativado conserva avaliações e pode receber avaliação de reserva já concluída. A lista desse anúncio fica acessível ao dono ou solicitante que teve reserva; terceiros recebem 404.
+
+### 22.2 Regras de denúncias e privacidade
+
+- Somente participantes podem denunciar o outro usuário, em qualquer estado da reserva (pendente, aprovada, concluída, recusada ou cancelada).
+- Uma denúncia por denunciante/reserva, sem auto-denúncia, troca de alvo ou denúncia de anúncio.
+- Motivos: ferramenta não devolvida, anúncio diferente do combinado, cobrança indevida, comportamento inadequado e outro. Descrição obrigatória de 10–2000 caracteres.
+- Status inicial ABERTA; modelo também prevê EM_ANALISE, RESOLVIDA e IMPROCEDENTE para a etapa administrativa futura. Nenhum usuário define/muda status pela API atual.
+- Conta da pessoa mantém relações de denunciante/denunciado. Na interface, cada usuário só consulta denúncias enviadas e suas quantidades/em aberto. Denúncias recebidas não são expostas ao denunciado, a outros usuários nem como estatística pública.
+- Denúncia não reduz nota, bloqueia conta ou gera punição automática. Não há administrador, análise automática, decisão ou fluxo de resolução implementados nesta etapa.
+
+### 22.3 Modelo, concorrência e contratos
+
+Migração aditiva `20261208180000_avaliacoes_denuncias`: AvaliacaoUsuario,
+AvaliacaoAnuncio e DenunciaUsuario, com enums de motivo/status. FKs preservam
+referências e impedem exclusões que apaguem histórico. Índices por alvo/data
+suportam agregações/listas. CHECKs garantem nota 1–5 e pessoas distintas.
+
+Unique (reservaId, avaliadorId) em avaliação de pessoa; unique reservaId em
+avaliação de anúncio; unique (reservaId, denuncianteId) em denúncia. Decisões
+usam transação e o bloqueio da ferramenta já usado nas reservas: participação,
+estado e gravação são verificados no mesmo fluxo. Conflitos de envio retornam
+409, inclusive simultâneos; autor/alvo/anúncio/status são definidos pelo servidor.
+Participação/conclusão são regras da API, não garantias integrais de SQL direto.
+
+| Rota | Função |
+|---|---|
+| POST /api/reservas/:id/avaliacao-usuario | nota e comentario; avalia o outro participante |
+| POST /api/reservas/:id/avaliacao-anuncio | nota e comentario; solicitante avalia anúncio |
+| POST /api/reservas/:id/denuncia | motivo e descricao; denuncia o outro usuário |
+| GET /api/usuarios/:id/avaliacoes | Média/total e lista de avaliações de pessoa |
+| GET /api/ferramentas/:id/avaliacoes | Média/total e lista de avaliações do anúncio |
+| GET /api/denuncias/minhas | Somente denúncias do denunciante autenticado |
+
+GETs paginados com pagina (1–10000), dez registros por página e ordenação por
+createdAt/id decrescente. Não há GET geral/por ID, PATCH de denúncia ou endpoint
+administrativo. Todos os endpoints exigem sessão; POSTs herdam proteção de origem.
+GET perfil passou a agregar avaliacao e denuncias enviadas/em aberto; listas de
+reservas incluem somente avaliações da pessoa e denúncias enviadas por ela,
+além da nota de anúncio já enviada, para apresentar ações ainda disponíveis.
+
+### 22.4 Implementação e verificação
+
+Rotas em routes/reputacao.js; regras em services/reputacao.js; consultas de médias
+e totais em services/estatisticas.js. Catálogo calcula agregados de anúncios em
+lote; notas não ficam em campos editáveis de Usuario/Ferramenta. Frontend em
+components/Reputacao.jsx, integrado a Marketplace/Perfil e estilos existentes.
+
+47 testes aprovados: dez novos de reputação e os 37 anteriores. Build/schema/
+geração/migração aprovados. Casos incluem permissão, estados, empréstimo/pago,
+duas direções, alvos adulterados, extremos/inteiros, CHECK no banco, separação
+das médias, privacidade, concorrência, paginação e histórico desativado.
+Médias reais de teste 5/4/5 resultaram em 4,7; notas do anúncio não mudaram a
+média da pessoa e denúncias não alteraram reputação.
+
+IDs/hashes dos dados anteriores preservados (3 usuários, 5 categorias,
+6 ferramentas e 10 reservas). Avaliações/denúncias de teste foram limpas;
+nenhuma nota/denúncia fictícia foi deixada em contas reais. Perfil e estados
+vazios conferidos no Chrome; envios/conteúdo foram testados por HTTP. Revisão
+visual completa dos formulários e em celular permanece pendente.
+
+## 23. Administração, suspensões e notificações — 08/12/2026
+
+Esta etapa foi expressamente autorizada após o adiamento descrito na seção 22.
+Implementação local, incluída na consolidação autorizada no IA-32; envio remoto
+pendente e dados antigos preservados. A única conta
+acrescentada aos dados reais é o administrador solicitado, admin@adm.com,
+com nome/telefone fictícios e senha somente no ambiente local.
+
+### 23.1 Permissões e provisionamento
+
+Usuario ganhou papel (USUARIO/ADMIN), statusConta (ATIVA/SUSPENSA_TEMPORARIA/
+SUSPENSA_PERMANENTE), suspensoAte e motivoSuspensao. Defaults mantêm contas
+existentes como usuários comuns ativos. Cadastro/perfil ignoram papel/status
+enviados pelo cliente. Sessão consulta papel/status atuais no banco; token antigo
+não conserva acesso administrativo após mudança de papel.
+
+ADMIN é provisionado por script local `npm.cmd run admin:configure`, lendo
+ADMIN_EMAIL/ADMIN_PASSWORD no backend/.env ignorado. Senha segue hash scrypt;
+não foi embutida em código, exemplos ou documentação. Script preserva conta
+administrativa existente e recusa promover conta comum com o mesmo e-mail.
+Nesta instalação ele já foi executado. O e-mail configurado é reservado no cadastro.
+
+Rotas /api/admin exigem sessão ativa e papel ADMIN. Painel permite pesquisar
+usuários e filtrar situação; visualizar denúncias, contatos necessários à análise
+e últimas 20 decisões do usuário. Não há exclusão, alteração de senha/e-mail de
+terceiros ou promoção de papéis pelo painel. Administradores são protegidos de
+advertência/suspensão/reativação pela API, evitando bloqueio da própria administração.
+
+### 23.2 Moderação e suspensão
+
+- Ações de conta: ADVERTENCIA, SUSPENSAO_TEMPORARIA, SUSPENSAO_PERMANENTE e REATIVACAO.
+- Motivo obrigatório de 10–2000 caracteres. Temporária exige timestamp UTC ISO futuro, fornecido pelo formulário de data/hora local.
+- Advertência gera notificação ao usuário, preservando acesso. Suspensões atualizam situação/motivo/prazo e revogam todas as sessões na mesma transação.
+- Login só revela a suspensão depois de conferir credenciais. Mostra motivo e prazo em America/Sao_Paulo ou suspensão permanente. Senha incorreta mantém erro genérico.
+- Expiração temporária é calculada ao consultar/autenticar: acesso retorna automaticamente após suspensoAte, sem agendador; histórico bruto permanece registrado. Filtros administrativos usam situação efetiva.
+- Permanente significa acesso bloqueado por tempo indeterminado até reativação administrativa; não exclusão de dados.
+- Anúncios de proprietários suspensos ficam fora do catálogo/detalhes e novos pedidos são rejeitados. Aprovação de solicitante suspenso é rejeitada. Reservas existentes não são apagadas nem canceladas automaticamente; participante ativo pode encerrar/cancelar conforme regras anteriores.
+- Denúncia pode entrar EM_ANALISE, ser RESOLVIDA sem penalidade, IMPROCEDENTE ou gerar advertência/suspensão do denunciado. Penalidade fecha como RESOLVIDA. Estados finais rejeitam repetição; decisões concorrentes são serializadas pela linha da denúncia.
+- AcaoModeracao registra administrador, usuário, denúncia opcional, tipo, motivo, prazo e data. Alteração, auditoria, decisão e notificações são transacionais.
+- Denunciante vê status/motivo e recebe aviso. Detalhes de denúncias continuam restritos ao remetente e administradores; não se tornam estatística pública nem modificam notas automaticamente.
+
+### 23.3 Notificações
+
+Notificacao armazena destinatário, tipo, título, mensagem, reserva/denúncia opcionais,
+lidaEm e createdAt. Destinatário sempre resolvido pelo servidor; listagem/leitura
+filtradas pela sessão. Consulta em dez itens/página e contador de não lidas.
+Leitura individual idempotente e leitura coletiva restrita à própria conta.
+
+Eventos: nova solicitação ao proprietário; aprovação/recusa/cancelamento/conclusão
+aos dois participantes; avaliações recebidas à pessoa/proprietário do anúncio;
+nova denúncia aos administradores; decisões ao denunciante; advertência,
+suspensão e reativação à conta afetada. Falha/duplicidade de uma operação não
+deixa notificação de evento que não ocorreu. Não há mensagens retroativas,
+e-mail/SMS, push externo ou exclusão de notificações nesta etapa.
+
+Frontend consulta contador e lista aberta a cada 30 segundos e no foco da janela,
+com limpeza de timers/abort ao sair. Advertência exibe motivo completo. Usuário
+suspenso recebe motivo no login; notificações ficam disponíveis após retorno do acesso.
+
+### 23.4 Modelo, rotas e validação
+
+Migração aditiva `20261208200000_administracao_notificacoes`: campos de Usuario,
+resolução da DenunciaUsuario, AcaoModeracao, Notificacao e enums. Preservados os
+dados dos 3 usuários comuns, 5 categorias, 6 ferramentas, 11 reservas,
+2 avaliações de pessoa, 1 avaliação de anúncio e 1 denúncia. Um ADMIN criado,
+sem penalidade/notificação fictícia deixada nas contas reais após testes.
+
+| Rota | Restrição e função |
+|---|---|
+| GET /api/admin/usuarios | ADMIN; busca nome/e-mail, situação, paginação |
+| GET /api/admin/usuarios/:id | ADMIN; dados e últimas 20 decisões |
+| POST /api/admin/usuarios/:id/acao | ADMIN; acao, motivo e suspensoAte quando temporária |
+| GET /api/admin/denuncias | ADMIN; filtro de status e paginação |
+| POST /api/admin/denuncias/:id/decisao | ADMIN; acao/motivo/prazo; não permite trocar denunciado |
+| GET /api/notificacoes | Própria conta; lista paginada |
+| GET /api/notificacoes/resumo | Própria conta; não lidas |
+| PUT /api/notificacoes/:id/lida | Própria conta; 404 para registro de outra pessoa |
+| PUT /api/notificacoes/lidas | Própria conta; marca não lidas |
+
+59 testes aprovados: 12 de administração/notificações e 47 anteriores. Cobertura
+de permissão/elevação indevida, notificações transacionais e privadas, decisões,
+auditoria, motivos/datas, suspensões por conta/denúncia, revogação, expiração,
+reativação e concorrência. Build/schema/geração/migração aprovados. Admin real
+autenticou e acessou usuários, denúncias e notificações via proxy do frontend;
+nenhuma decisão foi aplicada aos registros reais durante a verificação.
+Revisão visual completa do painel, formulários e celular permanece pendente.

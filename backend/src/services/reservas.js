@@ -2,6 +2,8 @@ import { getPrisma } from '../lib/prisma.js';
 import { Prisma } from '../generated/prisma/client.ts';
 import { bloquearFerramenta, ferramentaPublica, relacoesFerramenta } from './ferramentas.js';
 import { exigir, idValido, dataValida, hoje } from '../utils/validacao.js';
+import { notificar } from './notificacoes.js';
+import { contasDisponiveis } from '../utils/status-conta.js';
 
 const incluir = {
   ferramenta: { include: relacoesFerramenta },
@@ -35,18 +37,26 @@ export async function solicitarReserva(body, usuarioId) {
   const item = await getPrisma().$transaction(async (tx) => {
     const ferramenta = await bloquearFerramenta(tx, ferramentaId);
     exigir(ferramenta.ativa, 'Ferramenta desativada.', 409, 'FERRAMENTA_INDISPONIVEL');
+    exigir(await tx.usuario.findFirst({ where: { id: ferramenta.proprietarioId, ...contasDisponiveis() }, select: { id: true } }), 'O proprietário está temporariamente indisponível.', 409, 'USUARIO_INDISPONIVEL');
     exigir(ferramenta.proprietarioId !== usuarioId, 'Você não pode reservar sua própria ferramenta.', 403, 'NAO_PERMITIDO');
     exigir(ferramenta.modalidade !== 'EMPRESTIMO' || diarias === 1, 'Empréstimo gratuito exige retirada e devolução na mesma data.');
     const valorTotal = ferramenta.modalidade === 'EMPRESTIMO' ? new Prisma.Decimal(0) : ferramenta.precoDiaria.mul(diarias);
     exigir(valorTotal.lessThanOrEqualTo('99999999.99'), 'Período excede o valor máximo de uma reserva.');
-    return tx.reserva.create({ data: { ferramentaId, solicitanteId: usuarioId, dataRetirada, dataDevolucao, diarias, valorTotal }, include: incluir });
+    const reserva = await tx.reserva.create({ data: { ferramentaId, solicitanteId: usuarioId, dataRetirada, dataDevolucao, diarias, valorTotal }, include: incluir });
+    await notificar(tx, ferramenta.proprietarioId, 'NOVA_SOLICITACAO', 'Nova solicitação de reserva', `Você recebeu uma solicitação para "${ferramenta.titulo}". Reserva #${reserva.id}.`, { reservaId: reserva.id });
+    return reserva;
   });
   return apresentar(item, usuarioId);
 }
 
 export async function listarReservas(usuarioId, recebidas = false) {
   const where = recebidas ? { ferramenta: { proprietarioId: usuarioId } } : { solicitanteId: usuarioId };
-  const itens = await getPrisma().reserva.findMany({ where, include: incluir, orderBy: { id: 'desc' } });
+  const itens = await getPrisma().reserva.findMany({ where, include: {
+    ...incluir,
+    avaliacoesUsuarios: { where: { avaliadorId: usuarioId }, select: { id: true, nota: true } },
+    avaliacaoAnuncio: { select: { id: true, nota: true } },
+    denuncias: { where: { denuncianteId: usuarioId }, select: { id: true, status: true } },
+  }, orderBy: { id: 'desc' } });
   return itens.map((item) => apresentar(item, usuarioId));
 }
 
@@ -68,6 +78,7 @@ export async function decidirReserva(id, usuarioId, acao) {
     }
 
     if (acao === 'aprovar') {
+      exigir(await tx.usuario.findFirst({ where: { id: reserva.solicitanteId, ...contasDisponiveis() }, select: { id: true } }), 'O solicitante está indisponível.', 409, 'USUARIO_INDISPONIVEL');
       exigir(ferramenta.ativa, 'Não é possível aprovar pedidos de uma ferramenta desativada.', 409, 'FERRAMENTA_INDISPONIVEL');
       exigir(reserva.dataRetirada.toISOString().slice(0, 10) >= hoje(), 'A data de retirada já passou.', 409, 'DATA_EXPIRADA');
       const conflito = await tx.reserva.findFirst({ where: {
@@ -80,7 +91,12 @@ export async function decidirReserva(id, usuarioId, acao) {
       exigir(reserva.dataDevolucao.toISOString().slice(0, 10) <= hoje(), 'Conclua após a devolução, a partir da data prevista.', 409, 'DEVOLUCAO_FUTURA');
     }
     const status = { aprovar: 'APROVADA', recusar: 'RECUSADA', cancelar: 'CANCELADA', concluir: 'CONCLUIDA' }[acao];
-    return tx.reserva.update({ where: { id }, data: { status }, include: incluir });
+    const salvo = await tx.reserva.update({ where: { id }, data: { status }, include: incluir });
+    const titulos = { aprovar: 'Reserva aprovada', recusar: 'Reserva recusada', cancelar: 'Reserva cancelada', concluir: 'Reserva concluída' };
+    for (const destinatario of new Set([ferramenta.proprietarioId, reserva.solicitanteId])) {
+      await notificar(tx, destinatario, `RESERVA_${status}`, titulos[acao], `${titulos[acao]}: "${ferramenta.titulo}". Reserva #${id}.`, { reservaId: id });
+    }
+    return salvo;
   }, { timeout: 10000 });
   return apresentar(item, usuarioId);
 }

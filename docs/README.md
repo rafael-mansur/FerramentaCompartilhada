@@ -3,11 +3,14 @@
 
 Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de ferramentas entre vizinhos.
 
-**Atualização local: 08/12/2026.** Cadastro e login reais implementados, com sessão
-obrigatória antes de acessar o catálogo. Alterações ainda não publicadas no GitHub.
-Login, cadastro, ajuste da senha e documentação são reunidos em um único commit
-local com autoria de **Wendell-Aurelio**, conforme solicitação da equipe.
-O registro dos prompts e da execução assistida está no IA-26 de DOCUMENTACAO_IA.md.
+**Atualização local: 08/12/2026.** Login/cadastro foram publicados no commit
+`0146f6a`, com autoria de **Wendell-Aurelio**. **Perfil, avaliações, denúncias,
+administração e notificações** estão implementados e testados localmente.
+A consolidação autorizada no IA-32 reúne essas melhorias e os cinco Markdown
+no commit `feat: adiciona perfil, avaliacoes, moderacao e notificacoes`, com
+**Wendell-Aurelio como autor e Rafael como coautor explícito**. O commit fica
+local, preparado para envio; o GitHub permanece em `0146f6a` até novo push.
+Prompts e decisões: registros IA-24 a IA-32 de [DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md).
 
 ## Objetivo
 
@@ -17,6 +20,11 @@ Permitir que moradores anunciem ferramentas de uso eventual e que outros usuári
 
 - Cadastro com nome, e-mail, telefone com DDD e senha; login e logout.
 - Sessão persistida no PostgreSQL por oito horas, com cookie HttpOnly/SameSite=Strict.
+- Meu perfil: editar dados pessoais, foto e senha; média/avaliações recebidas e acompanhamento das denúncias enviadas.
+- Avaliações separadas de usuários e anúncios, vinculadas a reservas concluídas.
+- Denúncias privadas contra participantes, com análise e decisão administrativa.
+- Administração de usuários: advertência com motivo, suspensão temporária/permanente e reativação.
+- Aba de notificações pessoais para reservas, avaliações e mensagens administrativas.
 - Cadastro e gerenciamento de ferramentas.
 - Categorias de ferramentas.
 - Nova categoria digitada no anúncio e imagem de capa enviada do computador.
@@ -42,10 +50,12 @@ API Express implementada com diagnóstico em `GET /api/health`. Essa rota confir
 que o servidor está respondendo; ainda não verifica banco de dados.
 
 Frontend React + Vite com catálogo, filtros, detalhes, formulário de anúncio,
-gerenciamento de anúncios e painéis de reservas enviadas/recebidas.
+gerenciamento de anúncios, reservas enviadas/recebidas, perfil, reputação,
+denúncias, administração e notificações.
 PostgreSQL 16 configurado via Docker Compose, com volume persistente.
-Prisma 7 conectado ao banco, com migração inicial de Usuário, Categoria,
-Ferramenta e Reserva. A rota `GET /api/health/db` testa a conexão PostgreSQL.
+Prisma 7 conectado ao banco, com cinco migrações: estrutura inicial,
+autenticação, perfil, avaliações/denúncias e administração/notificações.
+A rota `GET /api/health/db` testa a conexão PostgreSQL.
 O seed inclui duas contas completas de teste, quatro categorias e três anúncios ilustrativos.
 O fluxo de anúncios e reservas está implementado e validado por testes de API.
 A revisão manual das novas telas e o ensaio da apresentação ainda estão pendentes.
@@ -478,14 +488,154 @@ aprovações concorrentes. O driver pg ainda emite um aviso de depreciação em
 transações; os testes passam e o aviso está documentado.
 
 O projeto começou como entrega acadêmica e está evoluindo para um sistema
-funcional. Login real já está implementado; recuperação de senha, verificação de
-e-mail/telefone, pagamentos online, chat, galeria e hospedagem não fazem parte
-desta alteração. O envio inicial ao GitHub está no IA-22; a evolução de login
-é consolidada no commit local `feat: adiciona login e cadastro`, com autoria de
-Wendell-Aurelio. O envio foi solicitado, mas não executado por recusa da permissão
-de execução no ambiente; a revisão continua sem publicação remota.
-Kanban e revisão da dupla
-continuam pendentes. Testes atuais: 28 aprovados; consulte TESTES.md.
+funcional. Login e edição de perfil já estão implementados; recuperação de senha,
+verificação de e-mail/telefone, pagamentos, chat, galeria e hospedagem permanecem
+futuras etapas. Administração, notificações, avaliações e denúncias estão
+implementados. Login/cadastro foram publicados no commit 0146f6a de Wendell-Aurelio,
+conforme IA-28. Melhorias posteriores ao login permanecem locais.
+Kanban e revisão da dupla continuam pendentes. Testes atuais: 59 aprovados;
+consulte TESTES.md.
+
+## Usar Meu perfil
+
+Após entrar, clique na aba **Meu perfil** ou no seu nome/foto no cabeçalho.
+Você pode editar nome, e-mail e telefone e salvar as alterações. E-mail e telefone
+não são acrescentados ao catálogo; os dados de contato ficam na sua própria tela.
+Para alterar o e-mail, informe a senha atual; o novo endereço será usado no login.
+
+Em Foto de perfil, escolha uma imagem JPG, PNG ou WebP de até 5 MB, confira a
+prévia e clique em Salvar foto. Pode substituir a imagem, cancelar a escolha ou
+remover a foto salva. Sem imagem (ou se ela não carregar), aparecem as iniciais.
+Nome/foto do cabeçalho acompanham o que foi salvo. As fotos ficam em uploads,
+fora do Git; preserve essa pasta e o banco ao transferir o sistema.
+
+Em Alterar senha, informe senha atual, nova senha e confirmação. O mínimo é 8
+caracteres e o máximo interno é 100, sem exibir esse máximo no formulário.
+Ao trocar e-mail ou senha, as outras sessões são revogadas e esta sessão é renovada.
+A seção de avaliação mostra a média real e a quantidade recebida; sem notas,
+mostra **Ainda sem avaliações**. Mais abaixo estão as avaliações recebidas e
+**Minhas denúncias**, acessíveis também pelos links no resumo do perfil.
+
+Banco existente: em backend, execute `npm.cmd run prisma:generate` e
+`npm.cmd run db:deploy`, depois reinicie a API se ela não tiver recarregado.
+A migração adicional só acrescenta fotoUrl opcional em Usuario; não exige seed,
+reset ou recriação de contas. Ela já foi aplicada no ambiente local desta revisão.
+
+| Rotas de perfil (sessão obrigatória) | Função |
+|---|---|
+| `GET /api/perfil` | Dados da própria conta, foto, criação, média/total de avaliações e quantidade de denúncias enviadas/em aberto |
+| `PUT /api/perfil` | Nome, email, telefone; senhaAtual para mudar e-mail |
+| `PUT /api/perfil/senha` | senhaAtual, senhaNova, confirmacaoSenha |
+| `PUT /api/perfil/foto` | Uma imagem multipart no campo foto |
+| `DELETE /api/perfil/foto` | Remove foto, preservando a conta |
+
+## Avaliações e denúncias
+
+Nas listas Minhas reservas/Solicitações recebidas, uma reserva **concluída**
+oferece **Avaliar participante**. Cada pessoa pode dar de 1 a 5 estrelas ao outro
+participante, uma vez por reserva, com comentário opcional de até 500 caracteres.
+Quem utilizou a ferramenta também pode **Avaliar anúncio**, com nota/comentário
+independentes da avaliação do proprietário. Isso vale para aluguel e empréstimo.
+Depois do envio, a avaliação não pode ser editada ou excluída pelo usuário.
+
+O perfil exibe a média de avaliações de pessoa, arredondada a uma casa decimal,
+e a quantidade total. Catálogo/Meus anúncios exibem as notas dos anúncios.
+Nos detalhes, abra Avaliações do anúncio ou Avaliações do proprietário para
+consultar comentários. Listas têm dez registros por página; contatos, endereços
+e denúncias não aparecem nas avaliações.
+
+**Denunciar usuário** fica na reserva em qualquer estado, inclusive cancelada
+ou recusada. O alvo é automaticamente o outro participante. Escolha motivo e
+descreva o ocorrido (10–2000 caracteres); uma denúncia por pessoa/reserva.
+Denúncias são exclusivamente de usuários; não existe denúncia de anúncio.
+Minhas denúncias mostra somente os registros que você enviou, com número,
+reserva, usuário denunciado, motivo, descrição, data e status.
+
+O registro começa **Aberta · aguardando análise**. Administradores podem iniciar
+análise, resolver, considerar improcedente ou aplicar advertência/suspensão,
+sempre com motivo. Usuários comuns não mudam status; quantidade de denúncias
+não reduz nota nem gera bloqueio automático.
+Denúncias recebidas não são expostas no perfil nem nas listas de reservas.
+
+| Rotas (sessão obrigatória) | Função |
+|---|---|
+| `POST /api/reservas/:id/avaliacao-usuario` | nota, comentario; avalia o outro participante |
+| `POST /api/reservas/:id/avaliacao-anuncio` | nota, comentario; solicitante avalia anúncio |
+| `POST /api/reservas/:id/denuncia` | motivo, descricao; registra denúncia do outro participante |
+| `GET /api/usuarios/:id/avaliacoes?pagina=1` | Média/quantidade e lista de avaliações da pessoa |
+| `GET /api/ferramentas/:id/avaliacoes?pagina=1` | Média/quantidade e lista do anúncio |
+| `GET /api/denuncias/minhas?pagina=1` | Somente denúncias enviadas pela conta da sessão |
+
+A migração adicional `20261208180000_avaliacoes_denuncias` já foi aplicada no
+ambiente local. Em outra instalação, gere o cliente e aplique as migrações em
+backend conforme os comandos anteriores. Não é necessário seed ou reset;
+as notas iniciais ficam vazias, sem avaliações fictícias.
+
+## Administrador e moderação
+
+A conta local **admin@adm.com** já foi criada com a senha solicitada pelo
+estudante, mantida somente em ADMIN_PASSWORD no backend/.env. Para acessar,
+use Sair na conta atual, entre com os dados administrativos e abra
+**Administração**. A área só aparece para papel ADMIN e a API também exige esse
+papel em toda requisição; conhecer o endereço ou enviar papel no cadastro não concede acesso.
+
+Em **Usuários**, pesquise por nome/e-mail e filtre por situação da conta.
+Gerenciar conta permite advertir, suspender até uma data/hora, suspender
+permanentemente ou reativar. Toda decisão exige motivo (10–2000 caracteres) e
+fica no histórico com administrador e data. Contas administrativas são protegidas
+dessas penalidades, incluindo a própria conta em uso. Não há exclusão de usuários
+nem promoção de contas pelo painel nesta etapa.
+
+Em **Denúncias**, veja relato, motivo, reserva, denunciante e denunciado. Pode
+iniciar análise, resolver sem penalidade, considerar improcedente ou advertir/
+suspender o denunciado. Advertir/suspender encerra o caso como Resolvida;
+decisões finais não são reaplicadas. Denunciante acompanha status/motivo na sua
+lista e recebe notificação. Histórico e notificações são gravados atomicamente
+com a decisão; denúncias antigas são preservadas e também aparecem no painel.
+
+Suspensões encerram sessões abertas. No próximo login com credenciais corretas,
+o usuário recebe o motivo e o término (temporária) ou indicação permanente.
+Após o prazo temporário, o login volta automaticamente; suspensão permanente
+exige reativação administrativa. Reservas/histórico não são apagados ou cancelados
+automaticamente. Anúncios de contas suspensas deixam do catálogo e não aceitam
+novos pedidos; solicitantes suspensos não têm pedidos pendentes aprovados.
+
+Para outra instalação, aplique as migrações, preencha ADMIN_EMAIL e
+ADMIN_PASSWORD no backend/.env e execute em backend:
+
+```powershell
+npm.cmd run admin:configure
+```
+
+O comando cria uma conta ADMIN completa com telefone fictício. Se já existir
+ADMIN com o e-mail, preserva senha/dados; se for conta comum, recusa promover.
+Não coloque senha funcional no .env.example, código ou documentos.
+
+## Notificações
+
+A aba **Notificações** mostra novas solicitações, aprovação/recusa/cancelamento/
+conclusão de reservas, avaliações recebidas e mensagens administrativas. O contador
+de não lidas e a lista aberta atualizam a cada 30 segundos e ao voltar à janela.
+É possível marcar uma ou todas como lidas; cada conta só acessa suas próprias
+notificações. Listagem paginada de dez itens, sem exclusão nesta etapa.
+
+Advertências incluem o motivo escrito pelo administrador. Suspensões e
+reativações também ficam registradas. Conta suspensa precisa recuperar o acesso
+para ler a aba, mas recebe a justificativa no login. Administradores recebem
+avisos de novas denúncias; decisões notificam quem denunciou. Não há e-mail,
+SMS ou notificações retroativas de eventos anteriores à implantação.
+
+| Rotas adicionais (sessão obrigatória) | Função |
+|---|---|
+| GET /api/notificacoes e /api/notificacoes/resumo | Lista pessoal e contador de não lidas |
+| PUT /api/notificacoes/:id/lida e /api/notificacoes/lidas | Marcar uma/todas da própria conta |
+| GET /api/admin/usuarios e /api/admin/usuarios/:id | Lista administrativa e últimas 20 decisões |
+| POST /api/admin/usuarios/:id/acao | Advertir, suspender temporária/permanente ou reativar |
+| GET /api/admin/denuncias | Fila administrativa com filtros |
+| POST /api/admin/denuncias/:id/decisao | Analisar, resolver, improcedência ou penalidade |
+
+Migração `20261208200000_administracao_notificacoes` já aplicada localmente,
+preservando contas, reservas, avaliações e denúncia existentes. Não precisa reset/seed.
 
 ## Documentação
 

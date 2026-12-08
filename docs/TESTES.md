@@ -1,5 +1,135 @@
 # Verificação atual — 08/12/2026
 
+## Preparação do commit de perfil, reputação e administração — IA-32
+
+Os cinco Markdown foram conciliados com a implementação: execução/uso no
+README, requisitos/modelos/rastreabilidade na documentação-mestre, instruções
+no AGENTS e prompts/decisões no registro de IA. RF-21–29 agora apontam para
+código e testes. Referências a administrador adiado estão marcadas como históricas.
+
+O commit `feat: adiciona perfil, avaliacoes, moderacao e notificacoes` reúne
+código, três novas migrações, testes e documentação desde o login, com
+Wendell-Aurelio como autor e Rafael como coautor explícito/committer.
+O último remoto conferido continua em 0146f6a; preparação não executa push.
+
+Esta revisão altera somente documentação e metadados de autoria. Os resultados
+funcionais abaixo são da última implementação, IA-31: **59 testes aprovados**,
+build React concluído e cinco migrações aplicadas. Não foram repetidos apenas
+por causa da revisão documental. A aprovação visual completa permanece pendente.
+
+Verificações da preparação: 14 links locais válidos nos cinco Markdown,
+consistência do diff de código e revisão dos 44 arquivos incluídos; `.env`, uploads, dependências
+e gerados permanecem ignorados. A busca nos arquivos preparados não encontrou
+as senhas funcionais locais nem padrões de chaves privadas/tokens. Quebras de
+linha de dois espaços intencionais nos Markdown foram preservadas.
+
+## Administração e notificações — resultado mais recente
+
+- `backend`: `npm.cmd test` → **59 testes aprovados, zero falhas**: 12 de
+  administração/notificações e 47 anteriores. Build React aprovado.
+- Schema validado, cliente gerado e quinta migração aplicada:
+  `20261208200000_administracao_notificacoes`.
+- Admin local criado por script com credenciais do ambiente; login e GETs de
+  usuários/denúncias/notificações e logout passaram via proxy Vite na porta 5173.
+- Dados anteriores preservados: 3 usuários comuns, 5 categorias, 6 anúncios,
+  11 reservas, 2 avaliações de pessoas, 1 de anúncio e 1 denúncia. Acrescentado
+  um administrador. Testes não aplicam decisões aos registros reais.
+- Dados/penalidades/notificações exclusivos de teste são limpos por IDs;
+  mensagens aos administradores de denúncias de teste também são removidas.
+- Aviso pg conhecido permaneceu, sem falha; nenhuma dependência nova.
+- Um teste novo inicialmente repetiu suspensão temporária sem enviar o prazo
+  obrigatório e recebeu 400, corretamente. Teste corrigido para repetir pedido
+  válido e conferir 409 do caso encerrado; suíte completa repetida e aprovada.
+
+| Cenário | Evidência |
+|---|---|
+| Papel/permissão | Cadastro/perfil não promovem conta; comum 403, anônimo 401; mudança de papel no banco afeta sessão existente |
+| Privacidade administrativa | Somente ADMIN lê usuários/denúncias/histórico; sem hash de senha ou token nas respostas |
+| Reservas/avaliações | Notificações aos participantes/destinatário correto, na mesma transação; reenvio inválido não duplica |
+| Leitura de notificações | Apenas destinatário; idempotência, leitura coletiva restrita e paginação |
+| Advertência | Motivo obrigatório, auditoria, notificação com motivo e manutenção do acesso |
+| Temporária | Revogação, motivo/prazo no login, ocultação do catálogo e rejeição de novos pedidos |
+| Permanente/reativação | Bloqueio até decisão de reativar; conta administrativa protegida |
+| Expiração | Prazo passado permite login automaticamente e aparece ativo no filtro, mantendo histórico |
+| Denúncias | Análise, resolução sem penalidade, improcedência, advertência e suspensões com motivo/aviso |
+| Alvo/concorrência | Corpo não troca denunciado; duas decisões finais simultâneas retornam 200/409 e geram uma penalidade |
+| Motivo/data inválidos | Nenhuma ação/notificação persistida |
+
+Pendente: revisão visual completa das abas Administração/Notificações, formulários,
+contador/polling e celular. Verificação funcional realizada por API e pelo proxy;
+nenhuma suspensão/advertência foi aplicada à conta real aberta no navegador.
+
+## Avaliações e denúncias — etapa anterior
+
+- `backend`: `npm.cmd test` → **47 testes aprovados, zero falhas**, incluindo
+  dez novos de reputação e os 37 anteriores. Build React aprovado.
+- Schema válido, cliente gerado e migração adicional
+  `20261208180000_avaliacoes_denuncias` aplicada; nenhuma migração anterior editada.
+- Preservação conferida por IDs e hashes: mesmos dados de 3 usuários,
+  5 categorias, 6 anúncios e 10 reservas. Após a limpeza dos testes: zero
+  avaliações de pessoa/anúncio e zero denúncias no banco real, sem notas fictícias.
+- Catálogo com estados sem avaliações e painéis Avaliações recebidas/Minhas
+  denúncias no perfil foram inspecionados no Chrome. Registro/envio e médias
+  foram testados por HTTP; nenhuma avaliação/denúncia foi submetida na conta aberta.
+- Aviso pg conhecido permaneceu, sem falha. Nenhuma dependência instalada.
+- Naquele checkpoint, perfil e reputação estavam sem commit/push e administração
+  ainda não existia. A etapa IA-31 acima registra sua implementação posterior.
+
+| Cenário | Evidência |
+|---|---|
+| Autenticação/participação | Anônimo 401; terceiro 403; alvo e autor adulterados no corpo não são aceitos como identidade |
+| Estado da reserva | Avaliação somente concluída; denúncia possível por ambos em pendente/aprovada/recusada/cancelada/concluída |
+| Usuários/aluguel/empréstimo | Avaliação mútua uma por participante/reserva, com alvos derivados pelo servidor |
+| Anúncio | Somente solicitante; independente da avaliação de pessoa; ferramenta do corpo não troca o alvo |
+| Nota/comentário | Inteiros 1–5; 0/6/fracionário/string/null rejeitados; comentário até 500, branco vira nulo; CHECK rejeita nota 6 no banco |
+| Médias distintas | Notas 5/4/5 resultam em média 4,7 da pessoa; notas 1 do anúncio ficam separadas |
+| Privacidade | Listas de avaliações incluem apenas nome/foto/id do autor; denúncia só aparece para quem enviou |
+| Denúncias | Motivo/descrição validados; denunciado e status não são escolhidos pelo cliente; média da pessoa preservada |
+| Duplicidade/concorrência | Uma avaliação por pessoa/reserva, uma de anúncio por reserva e uma denúncia por denunciante/reserva; pares simultâneos retornam 201/409 |
+| Paginação/inativo | Dez avaliações por página; anúncio desativado conserva histórico com acesso por dono/solicitante, sem exposição a terceiros |
+| Administração adiada naquele checkpoint | PATCH de denúncia inexistente retorna 404; usuário comum não modera nem altera status; API administrativa posterior documentada na etapa IA-31 |
+
+Ainda pendente: revisão visual completa de envio de estrelas/comentários,
+formulário de denúncia, paginação com registros reais e celular. Esses fluxos
+foram verificados pela API em dados de teste exclusivos; não equivalem à
+aprovação manual da dupla. A cobertura administrativa posterior está na etapa IA-31.
+
+## Meu perfil — etapa anterior
+
+- `backend`: `npm.cmd test` → **37 testes aprovados, zero falhas**: nove de
+  perfil e 28 anteriores. `frontend`: `npm.cmd run build` aprovado.
+- Schema validado, cliente Prisma 7.10.1 gerado e migração
+  `20261208150000_perfil` aplicada, acrescentando somente fotoUrl opcional.
+- Comparação de IDs e hashes dos dados anteriores à migração: 3 usuários,
+  5 categorias, 6 anúncios e 10 reservas preservados. Dados dos testes foram
+  removidos por IDs exclusivos; arquivos removidos são somente os dos testes.
+- Inspeção da tela Meu perfil no Chrome: aba, dados pessoais, foto/iniciais,
+  área sem avaliações e formulário de alteração de senha presentes.
+  Navegador integrado indisponível; observação feita pelo controle nativo.
+- Alterações/senhas/fotos foram verificadas por HTTP; nenhuma mudança foi
+  feita pela automação na conta real aberta no navegador.
+- Aviso conhecido do pg permanece, sem falhas. Nenhuma dependência instalada.
+- Naquele checkpoint, a melhoria ainda não tinha commit/push; login/cadastro
+  anteriores já estavam publicados no commit 0146f6a, conforme IA-28.
+
+| Cenário de perfil | Resultado observado |
+|---|---|
+| Sessão obrigatória e resposta segura | GET/PUT/senha/foto rejeitam anônimo; resposta sem hash/token e sem nota inventada |
+| Propriedade e campos permitidos | Corpo com outro ID não altera outra conta; nota/fotoUrl/senhaHash não são editáveis por PUT de dados |
+| Dados e normalização | Nome/telefone normalizados; auth/eu reflete o nome salvo |
+| Campos inválidos/duplicidade | 400/409 preservam dados e sessão; e-mail único sem diferenciar caixa |
+| Troca de e-mail | Exige senha atual, muda login, revoga sessões antigas e mantém a nova |
+| Troca de senha | Confirmação e regra 8–100; nova senha autentica e antiga falha; sessões anteriores revogadas |
+| Foto | Bytes servidos corretamente, mantida ao editar dados, substituída/removida com limpeza do arquivo anterior |
+| Upload inválido | Arquivo ausente, tipo/conteúdo inválido, acima de 5 MB e múltiplos arquivos rejeitados |
+| Uploads simultâneos | Apenas a última foto continua referenciada e disponível; arquivo anterior removido |
+
+Pendente no navegador: salvar/cancelar dados, prévia/upload/remoção da foto,
+trocas de e-mail/senha e conferência em celular. Esses comportamentos têm
+cobertura de API; a inspeção visual não equivale a execução manual completa.
+
+## Autenticação — resultado da etapa anterior
+
 - `backend`: `npm.cmd test` → **28 testes aprovados, zero falhas**.
 - `frontend`: `npm.cmd run build` → aprovado.
 - Prisma: schema válido, cliente 7.10.1 gerado e migração adicional de autenticação aplicada.
@@ -36,7 +166,7 @@ página mantendo sessão, retorno visual ao login após expiração, mensagens d
 erro e layout em celular. A inspeção das duas telas não equivale à aprovação
 manual de todos os fluxos abaixo pela dupla.
 
-## Revisão para o commit local — 08/12/2026
+## Histórico — preparação do commit de login (IA-26) — 08/12/2026
 
 O commit reúne a implementação testada e os cinco documentos de docs, com autoria
 de Wendell-Aurelio por solicitação da equipe. Os resultados de 28 testes e build

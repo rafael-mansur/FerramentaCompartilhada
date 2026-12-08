@@ -1,11 +1,11 @@
 # DOCUMENTACAO_IA.md — Registro do uso de Inteligência Artificial
 
 **Projeto:** FerramentaCompartilhada  
-**Disciplina:** Laboratório de Programação — Ciência da Computação / UNIFACVEST    
-**Versão deste registro:** 1.2 — autenticação, limites de senha e autoria do commit  
+**Disciplina:** Laboratório de Programação — Ciência da Computação / UNIFACVEST  
+**Versão deste registro:** 1.6 — consolidação documental e commit em coautoria  
 **Atualizado em:** 08/12/2026  
 **Período documentado:** concepção, ambiente, implementação do MVP, melhorias solicitadas e revisão da documentação  
-**Status atual:** cadastro/login/sessão/logout reais implementados localmente no IA-24, substituindo perfis demo; senha de cadastro ajustada para 8–100 caracteres no IA-25; 28 testes aprovados e build concluído. Telas de entrada inspecionadas no Chrome. IA-26 registra a autoria de Wendell-Aurelio; IA-27 registra a revisão do título para `feat: adiciona login e cadastro` e o push solicitado, mas não executado por recusa de permissão no ambiente. GitHub permanece na versão anterior. Os registros iniciais preservam o histórico anterior.
+**Status atual:** login/cadastro publicados em main no commit 0146f6a, autor Wendell-Aurelio (IA-28). Perfil/reputação (IA-29/30), administração e notificações (IA-31) implementados localmente; 59 testes aprovados e build concluído. Admin solicitado criado com senha somente no ambiente. Dados anteriores preservados; nenhuma penalidade fictícia em contas reais. IA-32 consolida os cinco Markdown e prepara o novo commit local com Wendell como autor e Rafael como coautor explícito. Push pendente; registros anteriores preservam o histórico real.
 
 > **LEIA PRIMEIRO — IMPORTANTE PARA OUTRAS IAs.** Este arquivo documenta como a IA foi usada: prompts, propostas, refinamentos, decisões e evidências. Não substitui a [documentação-mestre](DOCUMENTACAO_MESTRE.md). Todos os Markdown foram reunidos em docs por solicitação do estudante; referências à raiz em registros anteriores descrevem os caminhos usados na época. As seções iniciais e os Apêndices A–C são históricos; os registros IA-09 em diante relatam a implementação inspecionada/executada. O edital original em PDF é citado no histórico, mas não foi localizado nesta pasta. Não afirmar que ele foi conferido diretamente nesta revisão. Nunca confundir uma sugestão com uma ação executada ou um teste técnico com aprovação manual da dupla.
 
@@ -70,6 +70,11 @@ A tabela facilita localizar problema, iteração e decisão no formato do trabal
 | Simplificar a regra da senha | IA-25 | Ajuste para 8–100 caracteres; tela informa somente mínimo de 8 | 28 testes e build aprovados, incluindo fronteiras e mensagem sem máximo. |
 | Consolidar autoria e documentação | IA-26 | Equipe pediu todo o commit com autoria de Wendell-Aurelio | Autor definido por --author, committer local preservado; prompts literais e documentos atualizados, sem push. |
 | Ajustar título do commit | IA-27 | Título solicitado após tentativa de push não executada | Revisar somente commit local, preservando autoria; título `feat: adiciona login e cadastro`. |
+| Publicar login/cadastro | IA-28 | Novo pedido de envio após ajuste do título | Push para main e hash remoto/local iguais, 0146f6a. |
+| Criar Meu perfil antes de avaliações/denúncias | IA-29 | Proposta aceita: dados, foto, senha atual em mudanças de credenciais e avaliação ainda vazia | Migração aditiva, 37 testes e build aprovados; melhoria somente local. |
+| Avaliar pessoas/anúncios e denunciar usuários | IA-30 | Nota de anúncio separada da pessoa; denúncias privadas e administrador adiado | Três entidades, agregações reais, 47 testes e build aprovados; sem commit/push. |
+| Administrar usuários/denúncias e notificar | IA-31 | Admin autorizado, motivos obrigatórios, suspensão/reativação e notificações transacionais | Provisionamento local, permissões na API, 59 testes e build aprovados; sem commit/push. |
+| Consolidar documentos e preparar commit com os dois autores | IA-32 | Atualizar cada Markdown conforme sua função e preparar todas as melhorias para envio | Revisão do estado atual, rastreabilidade RF-21–29, prompt registrado e commit local com autor Wendell e coautor Rafael; push pendente. |
 
 ---
 
@@ -1300,3 +1305,238 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
   funcionais para esta revisão de título e documentação.
 - **Limite desta etapa:** sem nova tentativa de push. Autor e título serão
   conferidos pelo Git após a alteração local.
+
+### Registro IA-28 — Publicação de login e cadastro no GitHub
+
+- **Data:** 2026-12-08.
+- **Prompt exato enviado pelo estudante:**
+  > agora envie para o github
+- **Ação autorizada e executada:** `git push origin main`, após conferir
+  branch, remoto, título e autoria. GitHub passou de 027fa63 a
+  0146f6acc54f0c33ec60073bedc69d2fb555d55a, título
+  `feat: adiciona login e cadastro`, autor Wendell-Aurelio.
+- **Verificação:** ls-remote retornou esse mesmo hash em refs/heads/main;
+  HEAD local igual e git status limpo/sincronizado. Tentativa anterior recusada
+  permanece descrita no IA-27, seguida desta nova autorização bem-sucedida.
+- **Resultado:** evolução de login publicada, incluindo os cinco Markdown;
+  sem alterações novas de código/banco nem repetição de testes somente pelo push.
+- **Evidência:** https://github.com/rafael-mansur/FerramentaCompartilhada/commit/0146f6acc54f0c33ec60073bedc69d2fb555d55a.
+
+### Registro IA-29 — Meu perfil, foto e alteração de dados/senha
+
+- **Data:** 2026-12-08.
+- **Prompt exato de proposta do estudante:**
+  > perfeito, agora vamos para mais a proxima auteracao, estava pensando em uma tela para realizar avaliacoes e denuncias, tambem adicione a cada usuario uma estatistica de avaliacao de estrelas que vai de 1 a 5 como é normalmente em outros sistemas, mas antes disso tudo, quero adicionar uma aba de perfil, onde a pessoa pode alterar seus dados, adicionar foto de perfil e tambem ira aparecer la a sua nota de avaliacao, como podemos fazer essa primeira parte do perfil
+- **Proposta apresentada:** aba Meu perfil com nome/e-mail/telefone, foto
+  opcional JPG/PNG/WebP até 5 MB (prévia/troca/remoção/iniciais), área separada
+  de senha atual/nova/confirmação. Senha atual para trocar e-mail ou senha;
+  avaliação vazia até existir o fluxo real. Atualizar nome/foto no cabeçalho.
+- **Prompt exato de autorização:**
+  > isso mesmo, pode prosseguir com essa melhoria
+- **Plano comunicado:** implementação e testes locais, preservando dados;
+  avaliações/denúncias não foram implementadas nesta etapa de perfil.
+- **Backend:** novas rotas GET/PUT perfil, PUT perfil/senha, PUT/DELETE
+  perfil/foto, sempre pela identidade da sessão. Validações de conta extraídas
+  para utils/conta.js, compartilhadas com cadastro/login. Nome/e-mail/telefone
+  são os únicos campos editáveis por PUT de dados; hash, ID e nota ignorados.
+- **Credenciais/sessões:** e-mail único/normalizado e senha atual verificada;
+  nova senha de 8–100 e confirmação. Mudanças de e-mail/senha revogam as sessões
+  anteriores e emitem uma nova, atomicamente. Login serializa a emissão com
+  alterações de credenciais para não aceitar uma credencial que acabou de mudar.
+  Respostas antigas do frontend não restauram a conta após logout nem
+  sobrescrevem nome/foto recém-salvos.
+- **Foto:** reutilizado armazenamento local e validação básica de tipo/assinatura
+  das capas, sem nova dependência ou decodificação completa. Multipart campo
+  foto, uma imagem/5 MB. Escrita serializada pela linha do usuário, limpeza de
+  novo arquivo se falhar e remoção do anterior quando não referenciado.
+  Usuário pode cancelar escolha, substituir/remover; falha/ausência usa iniciais.
+- **Avaliação:** resposta do perfil contém media=null e quantidade=0; tela
+  mostra “Ainda sem avaliações”. Sem tabela ou preenchimento artificial de
+  nota, nem edição pelo próprio usuário; avaliações e denúncias permanecem futuras.
+- **Banco:** migração adicional 20261208150000_perfil, somente fotoUrl opcional.
+  Schema validado, cliente gerado e migração aplicada, sem reset, seed ou alteração
+  de credenciais existentes. Comparação de IDs/hashes confirmou preservação
+  dos 3 usuários, 5 categorias, 6 anúncios e 10 reservas existentes.
+- **Arquivos:** schema/nova migração; utils/conta.js, services/perfil.js,
+  routes/perfil.js, middlewares/foto-perfil.js; app, middleware/rotas de auth;
+  novo test/perfil.test.js e ajuste do contrato no teste de autenticação;
+  components/Perfil.jsx e Avatar.jsx, App e estilos; os cinco Markdown revisados
+  segundo suas funções, incluindo estado remoto corrigido com o registro IA-28.
+- **Verificação:** 37 testes aprovados, zero falhas; nove de perfil e 28
+  anteriores. Build aprovado. Testes HTTP verificam propriedade, campos,
+  e-mail repetido, senha atual, credenciais/sessões, foto e uploads concorrentes.
+  Registros/arquivos de teste exclusivos foram limpos ao final. Aviso pg
+  previamente conhecido permanece, sem falha.
+- **Inspeção visual/limites:** perfil aberto no Chrome foi observado, com
+  dados, iniciais, avaliação vazia e formulário de senha. Host de navegador
+  integrado indisponível; controle nativo permitiu observação. Tentativa de
+  recarregar pelo primeiro controle falhou por geometria indisponível; a janela
+  foi observada novamente pela skill computer-use. Nenhuma alteração foi
+  submetida na conta aberta. Edição/foto/senha foram testadas por HTTP; fluxo
+  completo e largura de celular ainda pendentes de conferência manual.
+- **Resultado:** Meu perfil funcional localmente, dados anteriores preservados;
+  sem commit ou push desta melhoria. Recuperação de senha e avaliações/denúncias
+  continuam futuras; não declarar implantação pública concluída.
+
+### Registro IA-30 — Avaliações de usuários/anúncios e denúncias de usuários
+
+- **Data:** 2026-12-08.
+- **Prompt exato de discussão das regras:**
+  > perfeito, agora como vamos elaborar esse sistema de avaliacoes e tambem um sistema de denuncias sobre usuarios, quais regras? apenas as pessoas que alugaram podem fazer avaliacoes e denuncias corrreto? oque acha? qual a melhor maneira?
+- **Proposta apresentada:** avaliação mútua somente em reserva concluída,
+  incluindo empréstimo gratuito; uma por participante/reserva, 1–5 estrelas,
+  comentário opcional até 500 e média/quantidade. Denúncia do outro participante
+  em qualquer estado, motivo/descrição e privacidade, sem punição automática.
+  Painel de moderação foi proposto, mas adiado no pedido seguinte.
+- **Prompt exato autorizando e refinando o escopo:**
+  > perfeito, vamos prosseguir com avaliacoes e denuncias, por hora vamos manter essas estatisticas atribuidas a conta da pessoa, avaliacoes e denuncias do usuario, mas tambem crie avaliacoes do anuncio, denuncias apenas do usuario, posterioemente vamos criar um login para o administrador para ele olhar essas denuncias, mas isso depois, por hora faca apenas o sistema de denuncias e avaliacoes
+- **Decisão comunicada:** avaliações de pessoa e anúncio separadas; conta
+  mostra notas recebidas e denúncias enviadas. Denúncias recebidas ficam privadas
+  para futuro administrador, sem estatística pública nem bloqueio automático.
+  Nenhuma conta, login, rota de moderação ou painel administrativo foi criado.
+- **Regras implementadas:** pessoa só avalia o outro participante após CONCLUIDA;
+  somente solicitante avalia anúncio. Aluguel e empréstimo são aceitos. Nota
+  inteira 1–5, comentário opcional até 500, branco vira nulo. Sem edição/exclusão
+  de avaliações pelo usuário. Autor, alvo e ferramenta são resolvidos no servidor.
+- **Denúncias:** somente do outro usuário da reserva, em qualquer estado;
+  motivo enumerado e descrição 10–2000. Uma por denunciante/reserva, sempre
+  ABERTA. Cliente não define status ou denunciado. Listagem e contagens no perfil
+  incluem só o que a conta enviou; reservas não revelam denúncias do outro.
+- **Persistência:** migração adicional 20261208180000_avaliacoes_denuncias
+  cria AvaliacaoUsuario, AvaliacaoAnuncio e DenunciaUsuario, enums e FKs;
+  CHECKs para notas/pessoas distintas e uniques para impedir duplicatas.
+  Transação com bloqueio da ferramenta serializa validação/gravação com as
+  decisões da reserva; duas chamadas simultâneas produzem 201/409.
+- **Médias/listas:** agregados no PostgreSQL, média de uma casa e quantidade,
+  sem campos de nota editáveis em Usuario/Ferramenta. Catálogo agrega anúncios
+  em lote. Perfil agrega notas de pessoa; detalhes mostram listas separadas.
+  Dez registros/página, ordenação por data/id e autor público apenas id/nome/foto.
+  Anúncios inativos preservam histórico, acessível a dono/solicitante relacionado.
+- **Interface:** botões Avaliar participante, Avaliar anúncio e Denunciar
+  usuário nas reservas; formulários de estrelas/comentário e motivo/descrição;
+  marcações de envio para não repetir. Perfil ganhou média real, avaliações
+  recebidas, contagem de denúncias enviadas/em aberto e Minhas denúncias.
+  Catálogo e Meus anúncios mostram notas; detalhes exibem as duas listas.
+- **Arquivos:** schema/nova migração, routes/reputacao.js,
+  services/reputacao.js e estatisticas.js; app, serviços de ferramentas,
+  reservas e perfil; novo test/reputacao.test.js e contrato de perfil atualizado;
+  components/Reputacao.jsx, Marketplace/Perfil e CSS; cinco Markdown revisados.
+- **Validação:** schema válido, cliente gerado e migração aplicada; 47 testes
+  aprovados e build aprovado. Dez testes novos cobrem permissão/estados,
+  duas direções, aluguel/empréstimo, adulteração, notas/limites/CHECK,
+  médias, privacidade, concorrência, paginação e anúncio desativado.
+  Após ajustes finais de autenticação por rota, consulta em lote e comentário
+  vazio, suíte completa repetida e aprovada. Aviso pg conhecido permanece.
+- **Preservação:** IDs/hashes anteriores iguais após os testes: 3 usuários,
+  5 categorias, 6 ferramentas e 10 reservas. Registros de teste foram limpos;
+  zero avaliações/denúncias artificiais deixadas no banco real. Nenhum reset,
+  seed, mudança de credenciais ou instalação de dependência.
+- **Inspeção/limites:** catálogo com estado sem notas e painéis Avaliações
+  recebidas/Minhas denúncias inspecionados no Chrome. Host integrado indisponível;
+  controle nativo exigiu reativar a janela após falha de geometria. Link fora
+  da área visível exigiu rolagem antes do clique. Não houve envio de avaliações
+  ou denúncias na conta aberta. Envios/conteúdo foram testados por HTTP;
+  formulários completos e celular ainda pendentes de revisão visual.
+- **Resultado:** avaliações e registro/acompanhamento privado de denúncias
+  funcionais localmente, com administrador/moderação adiados como solicitado.
+  Sem commit ou push desta melhoria; alterações locais do perfil foram preservadas.
+
+### Registro IA-31 — Administração, advertências, suspensões e notificações
+
+- **Data:** 2026-12-08.
+- **Prompt do estudante, com somente a senha ocultada neste arquivo versionável:**
+  > perfeito, agora vamos criar um perfil com permissoes de administrador, esse perfil tera uma aba espacial onde podera controlar usuarios cadastradros, e tambem podera visualizar as denuncias enviadas, onde podera tomar decisoes de dar advertencias, uma mensagem que aparece para o usuario, tambem crie uma aba de notificacoes, onde os usuarios recebrao notificacoes de avalaicoes, solicitacoes encerradas, pedidos concluidos, etc, e ele recebera nessa aba de notificacao a advertencia, quando o admin fazer a advertencia tambem precisara descrever o motivo, o admin tambem podera suspender contas temporariamente e permanentemente, e isso sera mostrado para o usuario quando ele tentar fazer o login na conta,
+  > o login do adm sera admin@adm.com e a senha sera [CREDENCIAL OMITIDA: definida em ADMIN_PASSWORD no backend/.env]
+- **Fidelidade/segredo:** única ocultação da transcrição é a senha funcional,
+  para respeitar a regra de não versionar credenciais. O valor solicitado foi
+  usado no ambiente local, sem reproduzi-lo em código, exemplo ou Markdown.
+- **Escopo comunicado:** painel de usuários/denúncias, advertências com motivo,
+  suspensões temporárias/permanentes, reativação e notificações de eventos.
+  Implementação local, preservando dados e sem commit/push.
+- **Permissões:** papel USUARIO/ADMIN persistido no banco, consulta em cada
+  requisição, middleware de administrador; cadastro/perfil não recebem papel
+  do corpo. Script admin:configure lê ADMIN_EMAIL/ADMIN_PASSWORD, cria conta
+  administrativa completa, preserva ADMIN existente e recusa promover conta comum.
+  Administradores são protegidos de penalidades pela API.
+- **Moderação:** lista/busca/filtros de usuários e denúncias, histórico das
+  últimas 20 decisões; motivo 10–2000 obrigatório. Denúncias podem entrar em
+  análise, ser resolvidas/improcedentes ou gerar advertência/suspensão do
+  denunciado. Autor/alvo/status derivados no servidor; caso final não é reaplicado.
+- **Suspensão:** estado/motivo/prazo, revogação de sessões e notificações na mesma
+  transação. Credenciais válidas revelam motivo e término no login; senha errada
+  continua genérica. Expiração temporária calcula situação ativa automaticamente,
+  sem apagar histórico. Permanente mantém bloqueio até reativação administrativa.
+  Catálogo e novos pedidos não oferecem ferramentas de proprietários suspensos;
+  solicitantes suspensos não recebem aprovação. Reservas antigas são preservadas.
+- **Notificações:** armazenamento pessoal de título/mensagem/tipo/referências,
+  contador, paginação e leitura individual/coletiva restrita ao destinatário.
+  Eventos de reserva/avaliação/moderação e denúncia, gravados com a operação.
+  Contador/lista atualizam a cada 30 segundos e no foco, com cancelamento ao sair.
+  Não há e-mail/SMS nem avisos retroativos de eventos anteriores à implantação.
+- **Banco/conta real:** migração adicional 20261208200000_administracao_notificacoes,
+  com enums, campos de conta/resolução, AcaoModeracao e Notificacao. Schema
+  válido, cliente gerado e migração aplicada. Admin local criado e autenticado
+  via frontend; usuários, denúncias e notificações responderam 200 e logout
+  concluído, sem decisão aplicada à denúncia real existente.
+- **Arquivos:** schema/nova migração; utilitários status-conta/paginacao;
+  serviços/rotas de administração e notificações; autenticação, app, ferramentas,
+  reservas e reputação; script configure-admin, comando no package e exemplo
+  de ambiente com campos vazios. Frontend Administracao/Notificacoes, App,
+  autenticação/cliente HTTP/reputação e CSS; testes e cinco Markdown atualizados.
+- **Verificação/refinamentos:** 58 testes passaram na primeira suíte; acrescentado
+  cenário de suspensões via denúncia e verificação de mudança de papel em sessão
+  existente. Esse novo cenário inicialmente repetiu pedido temporário sem prazo,
+  recebendo 400 de validação em vez do 409 esperado. Corrigido o teste para
+  reenviar corpo válido; suíte final de 59 testes passou, zero falhas. Build
+  aprovado; aviso pg já conhecido permanece. Corrigida renderização de troca
+  de abas administrativas antes de a nova lista chegar e adicionada quebra de
+  linha em motivos longos, sem alterar regras existentes de reservas/avaliações.
+- **Preservação:** 3 usuários comuns, 5 categorias, 6 ferramentas, 11 reservas,
+  2 avaliações de pessoa, 1 de anúncio e 1 denúncia foram preservados; único
+  acréscimo real é o administrador. Testes usam IDs exclusivos e limpam suas
+  ações, dados e notificações, inclusive avisos enviados ao admin real por
+  denúncias de teste. Nenhum reset, seed de anúncios ou dependência nova.
+- **Limites:** testes funcionais por HTTP/proxy e build; painel/formulários,
+  contador em navegador e celular ainda precisam de revisão visual completa.
+  Não declarar penalidades reais aplicadas, apresentação aprovada ou implantação
+  pública concluída. Sem promoção de papéis ou exclusão de usuários pelo painel.
+- **Resultado:** administração e notificações funcionais no ambiente local;
+  credenciais em arquivo ignorado. Sem commit ou push nesta etapa.
+
+### Registro IA-32 — Consolidação dos Markdown e preparação para o GitHub
+
+- **Data:** 2026-12-08.
+- **Prompt do estudante, transcrito sem correção:**
+  > agora atualize os documentos .MD do projeto, com todas as alteracoes que fizemos, atualize cada arquivo com sua devida funcionalidade, e tambem prepare tudo para enviar para o github, do mesmo jeito que fez o primeiro commit com wendell e rafael como autores
+- **Escopo/autorização:** revisar os cinco Markdown e reunir todas as melhorias
+  locais desde o login em um novo commit, pronto para envio. A solicitação
+  atual prepara o envio, sem executar push.
+- **Contexto conferido:** main local e referência remota em
+  0146f6acc54f0c33ec60073bedc69d2fb555d55a, `feat: adiciona login e cadastro`.
+  Esse commit tem Wendell como autor e Rafael como committer, sem trailer de
+  coautoria. O histórico não será reescrito para alterar essa distinção.
+- **Autoria solicitada para o novo commit:** Wendell-Aurelio
+  <aureliowendell69@gmail.com> como autor; Rafael
+  <rafaelmansur340@gmail.com> como coautor via `Co-authored-by` e committer
+  local. Não mudar configuração global nem atribuir execução independente
+  que não foi informada: as mudanças foram feitas neste ambiente com IA.
+- **Título:** `feat: adiciona perfil, avaliacoes, moderacao e notificacoes`.
+- **Documentos e função:** README mantém instalação, execução e uso;
+  DOCUMENTACAO_MESTRE concentra requisitos, modelo, arquitetura e rastreabilidade;
+  AGENTS orienta próximas intervenções e delimita autorização Git;
+  DOCUMENTACAO_IA preserva prompts, refinamentos e decisões; TESTES reúne
+  resultados observados, verificações da preparação e limites manuais.
+- **Revisão:** estado atual conciliado com perfil, avaliações separadas,
+  denúncias privadas, administração, suspensões e notificações. Acrescentados
+  os seis modelos posteriores à estrutura inicial e vínculos RF-21–29 com
+  código/testes. Administração adiada fica identificada como fase histórica.
+- **Verificação:** mantidos os resultados da última alteração funcional:
+  59 testes aprovados, build React concluído e cinco migrações aplicadas.
+  Esta etapa documental não modifica código funcional e não repete a suíte
+  apenas para registrar autoria. Preparação inclui links locais, diff,
+  arquivos incluídos e busca de credenciais; resultados em TESTES.md.
+- **Publicação/limites:** novo commit local inclui código, migrações, testes
+  e os cinco Markdown; `.env`, senhas funcionais, uploads, dependências e
+  arquivos gerados ficam excluídos. A revisão visual completa e o envio remoto
+  continuam pendentes. O hash final é conferido após a criação, sem editar
+  novamente os documentos apenas para inserir o hash do próprio commit.

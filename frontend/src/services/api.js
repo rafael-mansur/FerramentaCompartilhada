@@ -14,9 +14,10 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   let data;
   try { data = await response.json(); } catch { throw new Error('Não foi possível carregar os dados. Tente novamente em instantes.'); }
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('sessao-encerrada'));
+    if ((response.status === 401 && !path.startsWith('/auth/')) || (data.erro === 'CONTA_SUSPENSA' && path !== '/auth/login')) window.dispatchEvent(new CustomEvent('sessao-encerrada', { detail: { mensagem: data.mensagem } }));
     const erro = new Error(data.mensagem || 'Não foi possível concluir a operação.');
     erro.status = response.status;
+    erro.codigo = data.erro;
     throw erro;
   }
   return data;

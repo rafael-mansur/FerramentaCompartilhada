@@ -29,10 +29,11 @@ after(async () => {
 });
 
 test('cadastro cria conta completa, hash e sessão sem expor segredos', async () => {
-  const r = await pedir('/auth/cadastro', { method: 'POST', body: { ...dados, email: `  ${dados.email.toUpperCase()}  ` } });
+  const r = await pedir('/auth/cadastro', { method: 'POST', body: { ...dados, email: `  ${dados.email.toUpperCase()}  `, papel: 'ADMIN' } });
   assert.equal(r.status, 201); usuario = r.data; cookie = cookieDe(r);
   assert.equal(usuario.email, dados.email); assert.equal(usuario.telefone, '11900000000');
-  assert.deepEqual(Object.keys(usuario).sort(), ['id', 'nome', 'email', 'telefone'].sort());
+  assert.equal(usuario.papel, 'USUARIO');
+  assert.deepEqual(Object.keys(usuario).sort(), ['id', 'nome', 'email', 'telefone', 'fotoUrl', 'papel'].sort());
   assert.match(r.headers.get('set-cookie'), /HttpOnly/i);
   assert.match(r.headers.get('set-cookie'), /SameSite=Strict/i);
   assert.equal(r.headers.get('cache-control'), 'no-store');
