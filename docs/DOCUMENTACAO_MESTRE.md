@@ -1,9 +1,9 @@
 # FerramentaCompartilhada — Documentação-mestre do projeto
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
-**Versão:** 1.8 — consolidação funcional e preparação do commit em coautoria  
+**Versão:** 1.9 — adaptação para Vercel, Render e Supabase  
 **Atualização:** 08/12/2026  
-**Situação atual:** login/cadastro publicados em main no commit 0146f6a de Wendell-Aurelio. Perfil, reputação, denúncias, administração e notificações implementados localmente. Migrações aplicadas; 59 testes aprovados e build concluído. Conta administrativa solicitada criada; dados originais preservados (3 usuários comuns, 5 categorias, 6 anúncios, 11 reservas, 2 avaliações de pessoas, 1 de anúncio e 1 denúncia), acrescidos de um administrador. Seções 20–23 descrevem as funcionalidades. IA-32 autoriza a consolidação em commit local com Wendell como autor e Rafael como coautor explícito; envio remoto ainda pendente.  
+**Situação atual:** versão funcional publicada em main, commit 3904b50, com Wendell-Aurelio como autor e Rafael como coautor. Tag backup-pre-hospedagem-2026-12-08 preserva esse commit. Adaptações de nuvem realizadas somente em feature/hospedagem; IA-35 autoriza registrar/publicar essa evolução e prosseguir para implantação. Painéis Supabase/Render/Vercel sem login; serviços ainda não provisionados. Seções 20–23 descrevem o sistema funcional; seção 24 registra arquitetura de hospedagem e seus limites. Resultados atuais e preservação dos dados estão em TESTES.md.  
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
 
@@ -260,6 +260,7 @@ parte desta etapa; limites atuais constam na seção 20.
 - **RNF-06 — Segurança básica:** não versionar `.env` com senhas; não expor endereço nos endpoints públicos; usar dados fictícios.
 - **RNF-07 — Evidência:** tarefas Kanban, commits e decisões da IA rastreáveis.
 - **RNF-08 — Reprodutibilidade:** `README.md` com pré-requisitos, variáveis e comandos para rodar do zero.
+- **RNF-09 — Hospedagem:** frontend Vercel, API Render, PostgreSQL/Storage Supabase, com TLS, sessão segura, armazenamento persistente e configuração por ambiente; desenvolvimento local continua disponível. Implantação real exige validação posterior.
 
 ---
 
@@ -334,7 +335,7 @@ USUARIO (1) -------- (N) ACAO_MODERACAO [administrador e alvo]
 | AcaoModeracao | Administrador, usuário alvo, denúncia opcional, tipo, motivo, prazo e criação | Seção 23 |
 | Notificacao | Destinatário, tipo, título, mensagem, reserva/denúncia opcionais e data de leitura | Seção 23 |
 
-**Implementação verificável:** os dez modelos estão em [schema.prisma](../backend/prisma/schema.prisma), com cinco migrações em `backend/prisma/migrations/`. Valores usam Decimal(10,2), datas de reserva usam DATE e IDs usam inteiros autoincrementais, exceto a chave de Sessao. A prevenção de sobreposição é feita pelo serviço de reservas em transação, não por um índice isolado. Campos não nulos no banco não substituem a validação de texto obrigatório na API.
+**Implementação verificável:** os dez modelos estão em [schema.prisma](../backend/prisma/schema.prisma), com seis migrações em `backend/prisma/migrations/`, incluindo proteção por RLS acrescentada na etapa de hospedagem. Valores usam Decimal(10,2), datas de reserva usam DATE e IDs usam inteiros autoincrementais, exceto a chave de Sessao. A prevenção de sobreposição é feita pelo serviço de reservas em transação, não por um índice isolado. Campos não nulos no banco não substituem a validação de texto obrigatório na API.
 
 ### 7.3 Integridade e exclusão
 
@@ -415,7 +416,7 @@ NAVEGADOR
 
 **Ferramentas selecionadas:** VS Code (editor), Node.js 24 (runtime alvo), Express (servidor), nodemon (reinício em desenvolvimento), React + Vite (frontend), PostgreSQL 16, Docker Desktop + Compose, Prisma ORM (modelos/migrations), Thunder Client ou Postman (testes da API), Git/GitHub (versionamento), GitHub Projects (Kanban), ChatGPT/Work/Codex (assistência de IA), Figma opcional (protótipos).
 
-**Uso efetivo:** Codex foi utilizado para implementação, testes e revisão documental, conforme registros IA-09 a IA-32. Não é uma dependência da aplicação. Testes foram executados com o runner nativo do Node e requisições HTTP; não há comprovação de uso de Postman, Thunder Client ou Figma nesta implementação.
+**Uso efetivo:** Codex foi utilizado para implementação, testes e revisão documental, conforme registros IA-09 a IA-34. Não é uma dependência da aplicação. Testes foram executados com o runner nativo do Node e requisições HTTP; não há comprovação de uso de Postman, Thunder Client ou Figma nesta implementação.
 
 ### 10.2 Estrutura real do projeto (resumo da inspeção)
 
@@ -839,7 +840,7 @@ como lista atual de tarefas.
 |---|---|
 | Revisão manual da interface e código | Dupla executa o checklist de TESTES.md e registra cenário, data, resultado e correções. |
 | Responsáveis e contribuições | Informar nomes e atividades efetivas de cada integrante; a divisão da seção 13.1 é proposta. |
-| Git/GitHub | Último envio confirmado em main: 0146f6a (IA-28), também conferido por ls-remote no IA-32. Novo commit local autorizado com Wendell como autor e Rafael como coautor explícito; push pendente. |
+| Git/GitHub | main, tag de segurança e branch feature/hospedagem publicadas no commit 3904b50 (IA-33). Alterações de nuvem somente na nova branch, sem novo commit/push autorizado nesta etapa. |
 | Kanban | Organizar tarefas reais e evidências do quadro; não simular datas nem um histórico que não ocorreu. |
 | Ensaio e persistência completa | Executar roteiro com reserva e reiniciar todos os processos sem remover volume; registrar resultado. |
 | Edital/prazo | PDF original não localizado no projeto; conferir os requisitos oficiais e a orientação atual com o professor. |
@@ -902,6 +903,7 @@ a matriz de resultados e as validações manuais pendentes ficam em TESTES.md.
 | RF-26 — denúncias privadas | `backend/src/services/reputacao.js`; rotas de reputação; `Perfil.jsx` e `Reputacao.jsx` | `backend/test/reputacao.test.js`: alvo derivado, motivos, privacidade e unicidade; decisões cobertas também em `administracao.test.js`. |
 | RF-27/28 — administração e suspensões | `backend/src/services/administracao.js`; `utils/status-conta.js`; middleware de autenticação; `scripts/configure-admin.js`; `Administracao.jsx` | `backend/test/administracao.test.js`: papel consultado no banco, motivo, auditoria, revogação, expiração e decisões concorrentes; painel visual pendente. |
 | RF-29 — notificações pessoais | `backend/src/services/notificacoes.js`; serviços de reservas/reputação/administração; `frontend/src/components/Notificacoes.jsx` e `App.jsx` | `backend/test/administracao.test.js`: destinatários, transação, ausência de duplicação e leitura restrita; contador/polling visual pendente. |
+| RNF-09 — hospedagem | `render.yaml`; `frontend/vercel.ts`; `backend/src/lib/ambiente.js`, `armazenamento.js`; middleware `proxy.js`; Prisma config e migração RLS | `backend/test/hospedagem.test.js` e `storage-integracao.test.js`; schema/build e preservação local; serviços reais ainda não implantados. |
 | RN-09 — endereço público | `ferramentaPublica` e `apresentar` no backend | Testes confirmam omissão pública e acesso do solicitante na aprovada. |
 | Execução Windows e erro de porta | `backend/src/server.js`; comandos no README | Teste de regressão de porta ocupada; registros IA-09/15. |
 
@@ -1004,8 +1006,8 @@ pela interface nem validada largura de celular nesta conferência.
 ### 21.1 Escopo autorizado e situação do GitHub
 
 O estudante aprovou a proposta de Meu perfil antes de avaliações e denúncias.
-Esta melhoria integra a consolidação local autorizada no IA-32, com autoria e
-coautoria descritas na seção 13.4; envio remoto pendente. A evolução anterior de
+Esta melhoria integra a consolidação IA-32, publicada no commit 3904b50 conforme
+IA-33, com autoria/coautoria descritas na seção 13.4. A evolução anterior de
 login/cadastro foi publicada após nova autorização, no commit
 0146f6acc54f0c33ec60073bedc69d2fb555d55a, autor Wendell-Aurelio (IA-28).
 As referências anteriores a tentativa recusada descrevem o histórico do IA-27.
@@ -1074,9 +1076,9 @@ celular ainda precisam de revisão manual; não declarar aprovação da dupla.
 Esta seção substitui a avaliação vazia fixa da entrega inicial do perfil.
 A equipe autorizou avaliações de usuários e anúncios e denúncias apenas contra
 usuários; login/painel administrativo e moderação foram adiados nessa fase e
-implementados posteriormente na seção 23. Esta melhoria integra o commit local
-autorizado no IA-32, com autoria/coautoria expressamente solicitadas (seção 13.4).
-O envio remoto permanece pendente.
+implementados posteriormente na seção 23. Esta melhoria integra o commit
+autorizado no IA-32 e publicado como 3904b50 no IA-33, com autoria/coautoria
+expressamente solicitadas (seção 13.4).
 
 ### 22.1 Regras de avaliações
 
@@ -1151,8 +1153,8 @@ visual completa dos formulários e em celular permanece pendente.
 ## 23. Administração, suspensões e notificações — 08/12/2026
 
 Esta etapa foi expressamente autorizada após o adiamento descrito na seção 22.
-Implementação local, incluída na consolidação autorizada no IA-32; envio remoto
-pendente e dados antigos preservados. A única conta
+Implementação incluída na consolidação autorizada no IA-32 e publicada no commit
+3904b50 (IA-33), com dados antigos preservados. A única conta
 acrescentada aos dados reais é o administrador solicitado, admin@adm.com,
 com nome/telefone fictícios e senha somente no ambiente local.
 
@@ -1234,3 +1236,85 @@ reativação e concorrência. Build/schema/geração/migração aprovados. Admin
 autenticou e acessou usuários, denúncias e notificações via proxy do frontend;
 nenhuma decisão foi aplicada aos registros reais durante a verificação.
 Revisão visual completa do painel, formulários e celular permanece pendente.
+
+## 24. Hospedagem — adaptação autorizada em 08/12/2026
+
+### 24.1 Preservação e escopo
+
+A versão funcional foi publicada no commit 3904b50f3119b306d90d694e6c559f44c228e4e3.
+Depois da autorização específica, a tag anotada backup-pre-hospedagem-2026-12-08
+e feature/hospedagem foram publicadas no mesmo ponto. A branch ativa para todo
+o trabalho posterior é feature/hospedagem; main não recebeu merge ou novo commit.
+Autoria e histórico foram preservados. IA-33 documenta a preparação Git e IA-34
+a adaptação. Uma tag não inclui banco, arquivos ignorados ou fotos locais.
+
+### 24.2 Arquitetura adotada
+
+```text
+Navegador HTTPS
+  -> Vercel (React estático; /api no mesmo domínio)
+     -> proxy com x-fc-proxy-secret e cache desabilitado
+        -> Render (Express + Prisma + sessões)
+           -> Supabase PostgreSQL (TLS, Session pooler)
+           -> Supabase Storage (capas e fotos)
+```
+
+- Vercel: frontend/vercel.ts, Root Directory frontend. BACKEND_URL é uma origem
+  HTTPS, sem /api, e API_PROXY_SECRET tem pelo menos 32 caracteres. Rotas nativas
+  injetam o segredo apenas no upstream; ele não integra o bundle React.
+- Render: render.yaml aponta explicitamente para feature/hospedagem, root backend,
+  Node 24, plano free e deploy automático desligado. API usa HOST=0.0.0.0 e PORT
+  da plataforma. Build instala dependências pelo lockfile e gera Prisma.
+- start:cloud valida configuração, aplica migrations por deploy, garante ADMIN
+  de forma idempotente e inicia a API; não cria anúncios/contas de demonstração,
+  reseta banco ou modifica contas existentes. ADMIN_PASSWORD da nuvem exige 12–100.
+- APP_ORIGIN fixa o domínio HTTPS autorizado. Cookie mantém HttpOnly/Strict,
+  Secure em produção e sem Domain. O cliente continua com credentials same-origin;
+  não foi introduzido token em localStorage nem CORS irrestrito.
+- Em produção, /api exige segredo do proxy, exceto os dois health checks. IP
+  encaminhado pela Vercel só é considerado após autenticar o proxy; o rate limit
+  continua por processo e deve ser revisto antes de escalar horizontalmente.
+- API retorna no-store e a rota Vercel desliga cache de rewrites. Hash scrypt
+  mantém formato/custo anteriores, com no máximo duas derivações simultâneas
+  em produção; excesso recebe 503 temporário, evitando consumo excessivo de RAM.
+- Frontend compilado aguarda até 90 segundos por chamada para o despertar do
+  plano gratuito; desenvolvimento local mantém 10 segundos. Não há retry de POST.
+
+### 24.3 Banco e imagens
+
+DATABASE_URL configura o PrismaPg em runtime; DIRECT_URL, se preenchida, configura
+o CLI Prisma. Recomenda-se Session pooler/5432 em ambos para o serviço persistente
+e compatibilidade IPv4. Conexão direta também é possível onde houver IPv6.
+Transaction pooler/6543 não é usado para migrations. Runtime exige verificação
+TLS em produção, com DATABASE_SSL_CA opcional; CLI usa parâmetros TLS da sua URL.
+
+A migração aditiva 20261208230000_protecao_data_api habilita RLS nas dez tabelas,
+sem políticas públicas e sem FORCE RLS. O usuário do Prisma deve ser proprietário
+das tabelas; autenticação/permissões continuam no Express. Desativar Data API no
+Supabase, pois ela não participa do sistema. Nenhuma migração antiga foi editada.
+
+UPLOAD_STORAGE=local mantém uploads de desenvolvimento. Em produção é obrigatório
+supabase, com SUPABASE_URL, SUPABASE_STORAGE_BUCKET e SUPABASE_SERVICE_ROLE_KEY
+somente no backend. O bucket é público para leitura, restrito a JPG/PNG/WebP até
+5 MB, sem políticas públicas de escrita. A API verifica a assinatura da imagem,
+gera UUID e envia bytes via HTTPS. Banco guarda a URL pública; atualização/remoção
+verificam referências antes de apagar e só operam no projeto/bucket configurado.
+
+Capas remotas são mantidas na edição sem arquivo novo; a interface distingue
+capas enviadas das três ilustrações locais. Falha do provedor retorna 503 sem
+expor credenciais e preserva o registro anterior, sem fallback para disco efêmero.
+As pastas locais existentes continuam disponíveis e não foram apagadas ou migradas.
+
+### 24.4 Verificação e pendências
+
+Consultar TESTES.md para a suíte atual e a comparação de dados antes/depois.
+Os testes de HTTP/banco são reais no Docker; o provedor Storage é simulado.
+Configuração Vercel também foi conferida com o schema oficial. Isso não comprova
+credenciais, encaminhamento de headers/cookies ou permissões nos serviços reais.
+
+O README concentra a sequência de criação de Supabase, Render e Vercel, variáveis,
+validação e transferência opcional dos dados. Ainda precisam ser realizados:
+configuração de contas/segredos/domínios, deploy autorizado, testes do login e
+uploads no domínio público, redeploy com persistência, conferência do IP e eventual
+importação dos dados/imagens locais com backup. Não reutilizar o banco de produção
+para executar a suíte. Credenciais não devem ser enviadas no chat ou versionadas.

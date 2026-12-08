@@ -1,0 +1,41 @@
+# Importar este Blueprint escolhendo feature/hospedagem. Nenhum banco Render.
+services:
+  - type: web
+    name: ferramentacompartilhada-api
+    runtime: node
+    plan: free
+    branch: feature/hospedagem
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run prisma:generate
+    startCommand: npm run start:cloud
+    healthCheckPath: /api/health/db
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: UPLOAD_STORAGE
+        value: supabase
+      - key: APP_ORIGIN
+        sync: false
+      - key: API_PROXY_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

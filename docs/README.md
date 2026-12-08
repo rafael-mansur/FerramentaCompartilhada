@@ -3,14 +3,16 @@
 
 Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de ferramentas entre vizinhos.
 
-**Atualização local: 08/12/2026.** Login/cadastro foram publicados no commit
-`0146f6a`, com autoria de **Wendell-Aurelio**. **Perfil, avaliações, denúncias,
-administração e notificações** estão implementados e testados localmente.
-A consolidação autorizada no IA-32 reúne essas melhorias e os cinco Markdown
-no commit `feat: adiciona perfil, avaliacoes, moderacao e notificacoes`, com
-**Wendell-Aurelio como autor e Rafael como coautor explícito**. O commit fica
-local, preparado para envio; o GitHub permanece em `0146f6a` até novo push.
-Prompts e decisões: registros IA-24 a IA-32 de [DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md).
+**Atualização: 08/12/2026.** A versão funcional está publicada na `main`, commit
+`3904b50`, com Wendell-Aurelio como autor e Rafael como coautor. A tag
+`backup-pre-hospedagem-2026-12-08` protege esse ponto no GitHub. As adaptações
+para Vercel, Render e Supabase estão sendo feitas somente em `feature/hospedagem`;
+configuração e testes locais não significam implantação pública concluída.
+IA-35 autoriza registrar/publicar as adaptações em `feature/hospedagem` para
+iniciar a implantação; os três painéis foram encontrados sem sessão autenticada.
+O provisionamento depende de entrar nas contas pelo navegador.
+Consulte [Hospedagem na nuvem](#hospedagem-na-nuvem) e os registros IA-33/34 em
+[DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md). Credenciais e serviços externos ainda precisam ser configurados.
 
 ## Objetivo
 
@@ -53,8 +55,9 @@ Frontend React + Vite com catálogo, filtros, detalhes, formulário de anúncio,
 gerenciamento de anúncios, reservas enviadas/recebidas, perfil, reputação,
 denúncias, administração e notificações.
 PostgreSQL 16 configurado via Docker Compose, com volume persistente.
-Prisma 7 conectado ao banco, com cinco migrações: estrutura inicial,
-autenticação, perfil, avaliações/denúncias e administração/notificações.
+Prisma 7 conectado ao banco, com seis migrações: estrutura inicial,
+autenticação, perfil, avaliações/denúncias, administração/notificações e
+proteção de acesso público às tabelas por RLS.
 A rota `GET /api/health/db` testa a conexão PostgreSQL.
 O seed inclui duas contas completas de teste, quatro categorias e três anúncios ilustrativos.
 O fluxo de anúncios e reservas está implementado e validado por testes de API.
@@ -636,6 +639,141 @@ SMS ou notificações retroativas de eventos anteriores à implantação.
 
 Migração `20261208200000_administracao_notificacoes` já aplicada localmente,
 preservando contas, reservas, avaliações e denúncia existentes. Não precisa reset/seed.
+
+## Hospedagem na nuvem
+
+O código foi adaptado para esta distribuição. Os painéis e a implantação real
+ainda não foram configurados nesta etapa.
+
+| Serviço | Responsabilidade | Configuração versionada |
+|---|---|---|
+| Vercel | React/Vite e proxy de `/api` para Render; imagens locais legadas por `/uploads` | [frontend/vercel.ts](../frontend/vercel.ts) |
+| Render | API Express, sessões, regras e provisionamento administrativo | [render.yaml](../render.yaml) |
+| Supabase | PostgreSQL e bucket de imagens persistentes | Prisma/migrações e variáveis do backend |
+
+O navegador continua acessando `/api` no domínio do frontend. O proxy injeta um
+segredo para o backend; o cookie de sessão permanece HttpOnly, Secure em produção,
+SameSite=Strict e sem Domain. Não é necessário habilitar CORS público ou guardar
+tokens no localStorage. A API não é cacheada. Uploads vão do backend ao Storage;
+a chave de serviço não é enviada ao navegador. O fluxo foi baseado na
+[configuração programática da Vercel](https://vercel.com/docs/project-configuration/vercel-ts)
+e nos [rewrites externos](https://vercel.com/docs/routing/rewrites).
+
+### 1. Preservação e preparação
+
+- Conferir `git branch --show-current`: deve ser `feature/hospedagem`.
+- `main` e a tag de segurança continuam em `3904b50`; não fazer merge nesta etapa.
+- A tag guarda arquivos versionados. Fazer backup separado do PostgreSQL e de
+  `backend/uploads/` antes de transferir dados; `.env` não entra no Git.
+- Não substituir a DATABASE_URL local pela de produção para executar testes.
+  A suíte cria/remove registros de teste e deve continuar apontando para Docker.
+- A publicação das adaptações na nova branch foi autorizada no IA-35. O deploy
+  real depende dos painéis autenticados; publicação no GitHub não coloca a API
+  ou o site automaticamente no ar. Nunca enviar `.env`.
+
+### 2. Supabase: banco e Storage
+
+1. Criar um projeto Supabase e guardar a senha do banco no gerenciador de segredos.
+2. Em Connect, copiar a URL **Session pooler, porta 5432**, acessível por IPv4.
+   Para este backend persistente, usar essa URL em DATABASE_URL. Em DIRECT_URL,
+   usar também Session pooler ou conexão direta se houver IPv6 disponível.
+   Não usar Transaction pooler/porta 6543 para migrations.
+3. As URLs de produção devem usar `sslmode=verify-full`; codificar caracteres
+   especiais da senha. O adapter verifica TLS/hostname. Se a cadeia exigir CA,
+   preencher DATABASE_SSL_CA com o PEM do certificado oficial. Para o CLI de
+   migrations, usar `sslrootcert` na DIRECT_URL apontando ao certificado montado
+   como Secret File no Render. Não usar `rejectUnauthorized:false` ou `no-verify`.
+4. Desativar a **Data API** nas configurações do Supabase: a aplicação acessa
+   o banco somente pelo backend/Prisma. Usar o mesmo proprietário de tabelas
+   para executar migrations e a API. A migração adicional habilita RLS nas dez
+   tabelas sem políticas públicas; não criar acesso anônimo a usuários/sessões.
+5. Criar um bucket público de leitura, por exemplo `imagens`, com limite de
+   **5 MB** e tipos `image/jpeg`, `image/png`, `image/webp`. As fotos/capas são
+   públicas por URL; não armazenar documentos ou imagens confidenciais nele.
+   Não conceder políticas públicas de upload/delete: escrita é feita pelo
+   backend com a chave service_role. Guardar SUPABASE_URL, nome do bucket e chave.
+
+Referências: [Prisma com Supabase](https://supabase.com/docs/guides/database/prisma),
+[conexão e TLS](https://supabase.com/docs/guides/database/connecting-to-postgres)
+e [Storage](https://supabase.com/docs/guides/storage/uploads/standard-uploads).
+
+### 3. Render: backend
+
+Importar o repositório como Blueprint, escolhendo **feature/hospedagem** e
+`render.yaml` na raiz. O template usa plano free, root `backend`, Node 24,
+`HOST=0.0.0.0` e a PORT fornecida pela plataforma. Build:
+`npm ci --include=dev && npm run prisma:generate`; start: `npm run start:cloud`.
+O start valida o ambiente, aplica migrations existentes, garante o administrador
+e inicia a API. Não faz reset, seed de anúncios ou troca de senhas existentes.
+Deploy automático fica desligado inicialmente; disparar manualmente após revisar.
+
+| Variável no Render | Preencher com |
+|---|---|
+| APP_ORIGIN | Origem HTTPS exata do frontend, como `https://SEU-PROJETO.vercel.app`, sem caminho |
+| API_PROXY_SECRET | Segredo aleatório de pelo menos 32 caracteres, igual ao da Vercel |
+| DATABASE_URL | Session pooler Supabase com TLS, para a API |
+| DIRECT_URL | Session pooler ou conexão direta com TLS, para migrations |
+| DATABASE_SSL_CA | Opcional: CA PEM oficial; não é senha nem desativa validação TLS |
+| UPLOAD_STORAGE | `supabase` (já no template) |
+| SUPABASE_URL | Origem HTTPS do projeto Supabase |
+| SUPABASE_STORAGE_BUCKET | Nome do bucket público de imagens |
+| SUPABASE_SERVICE_ROLE_KEY | Chave de serviço; somente no backend |
+| ADMIN_EMAIL / ADMIN_PASSWORD | Conta administrativa da nuvem; senha nova com 12–100 caracteres |
+
+Gerar o segredo de proxy localmente, copiar aos dois painéis e não versionar:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Reservar o nome do projeto Vercel para saber sua URL estável. Caso ela mude,
+atualizar APP_ORIGIN no Render e fazer redeploy. O health check é `/api/health/db`;
+deve responder 200 após as migrations. As demais rotas `/api` exigem o proxy
+autenticado da Vercel. Consultar diretamente a API no Render pode retornar 403.
+
+O bootstrap administrativo é idempotente: preserva ADMIN existente e recusa
+promover conta comum com o mesmo e-mail. Uma alteração de ADMIN_PASSWORD no
+painel não redefine senha de conta já criada. Não copiar a senha de teste local.
+As categorias podem ser criadas pelo fluxo “Outra categoria” do primeiro anúncio.
+
+O [Render exige bind em 0.0.0.0](https://render.com/docs/web-services).
+Seu [filesystem é efêmero](https://render.com/docs/deploys); por isso produção
+recusa armazenamento local. O [plano gratuito](https://render.com/docs/free)
+pode suspender o serviço por inatividade; o frontend de produção aguarda até
+90 segundos por requisição, sem repetir operações automaticamente. As derivações
+de senha em produção ficam limitadas a duas simultâneas para conter uso de memória.
+
+### 4. Vercel: frontend
+
+1. Importar o mesmo repositório; Root Directory: **frontend**, framework Vite,
+   Node **24.x**. Definir a **Production Branch como feature/hospedagem** antes
+   de utilizar essa implantação como ambiente principal de testes.
+2. Configurar **BACKEND_URL** com a origem HTTPS efetiva do serviço Render,
+   sem `/api`; configurar **API_PROXY_SECRET** com o mesmo valor do Render.
+   Esses nomes não têm prefixo `VITE_` e são usados pela configuração do proxy.
+   Não cadastrar senhas, DATABASE_URL ou service_role no frontend.
+3. A configuração `vercel.ts` fornece install `npm ci`, build `npm run build`
+   e output `dist`, encaminhando API/uploads ao Render. Falta de variáveis
+   interrompe a avaliação da configuração, evitando URLs fictícias em produção.
+4. Confirmar a URL estável e ajustar APP_ORIGIN no Render antes de testar login.
+   URLs aleatórias de Preview não são liberadas automaticamente. Para Preview,
+   usar backend/banco de teste separado com origem exata e segredo próprios.
+
+### 5. Validar implantação e transferir dados somente após revisão
+
+Pelo endereço Vercel: testar cadastro, login, reload com sessão, logout, perfil,
+foto, capa do anúncio, reserva, avaliações e administração. Conferir notificações,
+cookie Secure/HttpOnly/Strict, ausência de cache pessoal e bloqueio de outro domínio.
+Fazer redeploy do Render e confirmar que imagens e dados continuam disponíveis.
+Validar a separação de IPs pelo proxy e os limites de autenticação no ambiente real.
+
+O deploy em banco vazio começa com o administrador, sem copiar automaticamente
+contas, sessões ou anúncios do computador. Para preservar também os dados na
+nuvem, planejar exportação/importação do schema público e copiar as imagens
+locais para o Storage, atualizando suas referências. Fazer isso em etapa própria,
+com backup e conferência de IDs; não executar seed/reset sobre os dados existentes.
+Os testes locais de Storage usam provedor simulado, não comprovam credenciais
+ou permissões de um projeto Supabase real. A checklist completa está em [TESTES.md](TESTES.md).
 
 ## Documentação
 

@@ -5,6 +5,12 @@
 FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de ferramentas.
 
 ## Estado atual — 08/12/2026
+- Hospedagem autorizada no IA-34. Trabalhar exclusivamente em feature/hospedagem; conferir git status/branch antes de editar. main e a tag backup-pre-hospedagem-2026-12-08 permanecem no commit 3904b50f3119b306d90d694e6c559f44c228e4e3, já publicados.
+- IA-35 autoriza prosseguir para implantação, incluindo registrar/publicar as adaptações já revisadas exclusivamente em feature/hospedagem, com Wendell como autor e Rafael como coautor. Conferir o resultado efetivo no Git antes de novos envios. Não usar reset/clean nem merge na main para trocar de contexto.
+- Vercel hospeda frontend com proxy autenticado para Render; Supabase fornece PostgreSQL e Storage. Arquivos de implantação preparados localmente, sem criar serviços externos. Não confundir adaptação/teste local com implantação validada na nuvem.
+- Produção exige APP_ORIGIN HTTPS exata, API_PROXY_SECRET igual nos dois serviços e storage persistente. Segredos nunca usam prefixo VITE_; não desligar Secure/HttpOnly/Strict, TLS ou checagem de origem para contornar erros de configuração.
+- Migration de RLS protege as dez tabelas contra acesso público via Data API; Prisma deve usar o proprietário das tabelas. Preferir Data API desativada no Supabase, mantendo Storage. Não criar políticas públicas para fazer a API funcionar.
+- Não usar reset/seed automático para hospedar; migrações aditivas e bootstrap administrativo preservam contas existentes. Credencial administrativa de nuvem vem do ambiente, com mínimo 12, sem copiar a senha local.
 - Evolução autorizada para sistema funcional: cadastro e login reais substituem perfis demo.
 - Cadastro exige nome, e-mail único, telefone e senha (8–100 caracteres); interface informa somente o mínimo de 8.
 - Todas as rotas do marketplace exigem sessão; identidade vem do cookie, nunca de header/ID enviado pelo cliente.
@@ -20,8 +26,8 @@ FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de fer
 - Notificações pessoais: reservas, avaliações, decisões/advertências e suspensões; leitura individual/todas, paginação e atualização a cada 30 segundos/foco. Sempre filtrar pelo usuário da sessão.
 - Administrador local: e-mail admin@adm.com; senha somente em ADMIN_PASSWORD no backend/.env ignorado. Não copiar senha funcional para código, exemplos ou documentação. Configure com npm.cmd run admin:configure; não promover automaticamente conta comum com o mesmo e-mail.
 - IA-32 autoriza consolidar todas as melhorias locais e os cinco Markdown em um novo commit: Wendell-Aurelio <aureliowendell69@gmail.com> como autor e Rafael <rafaelmansur340@gmail.com> como coautor explícito via Co-authored-by. Manter Rafael como committer, sem alterar configuração global ou histórico anterior.
-- Preparar o commit local para envio; esta solicitação não inclui executar push. O último envio confirmado continua sendo 0146f6a; conferir novamente o remoto antes de publicar.
-- Consulte as seções 20–23 da documentação-mestre para a evolução atual; referências antigas a administrador adiado são históricas.
+- A preparação IA-32 foi concluída: commit 3904b50 publicado após autorização posterior. Tag e feature/hospedagem também publicadas conforme IA-33. IA-34 registrou adaptações locais; IA-35 autoriza sua publicação na nova branch. Painéis Supabase/Render/Vercel foram encontrados sem login; implantação real aguarda acesso às contas.
+- Consulte as seções 20–24 da documentação-mestre para a evolução atual; referências antigas a administrador adiado são históricas. Hospedagem está na seção 24 e no README.
 
 ## Documentação
 - Consulte DOCUMENTACAO_MESTRE.md, nesta pasta docs, para entender os requisitos e a arquitetura.

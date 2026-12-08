@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { getPrisma } from '../lib/prisma.js';
 import { exigir } from '../utils/validacao.js';
 import { exigirContaAtiva } from '../utils/status-conta.js';
+import { configuracaoHttp } from '../lib/ambiente.js';
 
 export const nomeCookie = 'fc_sessao';
 export const duracaoSessao = 8 * 60 * 60 * 1000;
@@ -50,11 +51,12 @@ export function exigirAdministrador(req, _res, next) {
   next();
 }
 
-// O proxy Vite preserva Host. Rejeita alterações originadas em outro site.
+// Na nuvem o Host pode ser do Render; a origem pública é explícita e exata.
 export function verificarOrigem(req, _res, next) {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     const origem = req.get('origin');
-    exigir(!origem || origem === `${req.protocol}://${req.get('host')}`, 'Origem da solicitação não permitida.', 403, 'ORIGEM_INVALIDA');
+    const permitida = configuracaoHttp().origem || `${req.protocol}://${req.get('host')}`;
+    exigir(!origem || origem === permitida, 'Origem da solicitação não permitida.', 403, 'ORIGEM_INVALIDA');
     exigir(req.get('sec-fetch-site') !== 'cross-site', 'Origem da solicitação não permitida.', 403, 'ORIGEM_INVALIDA');
   }
   next();
@@ -64,7 +66,7 @@ const tentativas = new Map();
 export function limitarAcesso(req, res, next) {
   const agora = Date.now();
   for (const [chave, valor] of tentativas) if (valor.ate <= agora) tentativas.delete(chave);
-  const chave = req.ip;
+  const chave = req.ipCliente || req.ip;
   const registro = tentativas.get(chave) || { quantidade: 0, ate: agora + 15 * 60 * 1000 };
   // O limite é local ao processo e compartilhado por login e cadastro.
   if (registro.quantidade >= 30 || (!tentativas.has(chave) && tentativas.size >= 10000)) {

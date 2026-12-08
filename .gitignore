@@ -16,6 +16,11 @@ dist/
 coverage/
 backend/src/generated/
 backend/uploads/
+.vercel/
+**/.vercel/
+*.pem
+*.dump
+*.backup
 
 # Logs
 *.log

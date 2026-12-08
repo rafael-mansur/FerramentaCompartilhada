@@ -61,9 +61,10 @@ export function Catalogo({ categorias, revisao, abrir }) {
 }
 
 export function FormularioFerramenta({ categorias, item, salvo }) {
+  const temCapaEnviada = Boolean(item?.imagemUrl && !imagens.some(([src]) => src === item.imagemUrl));
   const [modalidade, setModalidade] = useState(item?.modalidade || 'ALUGUEL');
   const [categoriaId, setCategoriaId] = useState(String(item?.categoriaId || ''));
-  const [modoCapa, setModoCapa] = useState(item?.imagemUrl?.startsWith('/uploads/') ? 'arquivo' : 'ilustracao');
+  const [modoCapa, setModoCapa] = useState(temCapaEnviada ? 'arquivo' : 'ilustracao');
   const [ilustracao, setIlustracao] = useState(imagens.some(([src]) => src === item?.imagemUrl) ? item.imagemUrl : imagens[0][0]);
   const [arquivo, setArquivo] = useState(null);
   const [previaArquivo, setPreviaArquivo] = useState('');
@@ -75,7 +76,7 @@ export function FormularioFerramenta({ categorias, item, salvo }) {
     setPreviaArquivo(url);
     return () => URL.revokeObjectURL(url);
   }, [arquivo]);
-  const previa = modoCapa === 'ilustracao' ? ilustracao : previaArquivo || (item?.imagemUrl?.startsWith('/uploads/') ? item.imagemUrl : '');
+  const previa = modoCapa === 'ilustracao' ? ilustracao : previaArquivo || (temCapaEnviada ? item.imagemUrl : '');
   const campo = (nome, titulo, props = {}) => <label>{titulo}<input name={nome} defaultValue={item?.[nome] || ''} required {...props} /></label>;
   return <section><h2>{item ? 'Editar anúncio' : 'Anunciar ferramenta'}</h2>
     <p>Informe o local de retirada. O catálogo mostra apenas bairro e cidade.</p>
@@ -85,7 +86,7 @@ export function FormularioFerramenta({ categorias, item, salvo }) {
         const body = new FormData(e.currentTarget);
         body.delete('capa');
         if (modoCapa === 'arquivo') {
-          if (!arquivo && !item?.imagemUrl?.startsWith('/uploads/')) throw new Error('Escolha uma imagem de capa.');
+          if (!arquivo && !temCapaEnviada) throw new Error('Escolha uma imagem de capa.');
           if (arquivo) body.append('capa', arquivo);
           body.set('imagemUrl', item?.imagemUrl || '');
         } else body.set('imagemUrl', ilustracao);
@@ -101,7 +102,7 @@ export function FormularioFerramenta({ categorias, item, salvo }) {
       {modalidade === 'ALUGUEL' ? campo('precoDiaria', 'Diária (R$)', { type: 'number', min: '0.01', step: '0.01', max: '99999999.99' }) : <p>Grátis, com retirada e devolução na mesma data.</p>}
       <label className="full">Imagem de capa<select value={modoCapa} onChange={(e) => { setModoCapa(e.target.value); setErro(''); }}><option value="ilustracao">Usar imagem ilustrativa</option><option value="arquivo">Enviar imagem do computador</option></select></label>
       {modoCapa === 'ilustracao' ? <label className="full">Escolha a ilustração<select value={ilustracao} onChange={(e) => setIlustracao(e.target.value)}>{imagens.map(([src, nome]) => <option key={src} value={src}>{nome}</option>)}</select></label>
-        : <label className="full">{item?.imagemUrl?.startsWith('/uploads/') ? 'Substituir capa (opcional)' : 'Selecionar capa'}<input type="file" name="capa" accept="image/jpeg,image/png,image/webp" onChange={(e) => {
+        : <label className="full">{temCapaEnviada ? 'Substituir capa (opcional)' : 'Selecionar capa'}<input type="file" name="capa" accept="image/jpeg,image/png,image/webp" onChange={(e) => {
           const escolhido = e.target.files[0];
           setErro('');
           if (escolhido && (!['image/jpeg', 'image/png', 'image/webp'].includes(escolhido.type) || escolhido.size > 5 * 1024 * 1024)) {

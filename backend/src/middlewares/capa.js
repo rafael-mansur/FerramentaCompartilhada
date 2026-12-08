@@ -1,10 +1,9 @@
 import multer from 'multer';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { exigir } from '../utils/validacao.js';
+import { salvarImagem, removerImagem } from '../lib/armazenamento.js';
 
-export const pastaUploads = fileURLToPath(new URL('../../uploads/', import.meta.url));
+export { pastaUploads } from '../lib/armazenamento.js';
 export const receberCapa = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 20 },
@@ -21,13 +20,10 @@ export async function gravarCapa(file) {
     : buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP' ? 'webp' : null;
   exigir(extensao, 'O arquivo deve ser uma imagem JPG, PNG ou WebP válida.');
   const nome = `${randomUUID()}.${extensao}`;
-  await mkdir(pastaUploads, { recursive: true });
-  await writeFile(new URL(`../../uploads/${nome}`, import.meta.url), buffer);
-  return `/uploads/${nome}`;
+  const tipo = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }[extensao];
+  return salvarImagem(nome, buffer, tipo);
 }
 
 export async function removerCapa(url) {
-  if (!/^\/uploads\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(url || '')) return;
-  try { await unlink(new URL(`../../uploads/${url.split('/').pop()}`, import.meta.url)); }
-  catch (err) { if (err.code !== 'ENOENT') console.error('Não foi possível remover uma capa local:', err.code); }
+  return removerImagem(url);
 }

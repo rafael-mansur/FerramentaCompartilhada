@@ -2,7 +2,8 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   const multipart = body instanceof FormData;
   let response;
   try { response = await fetch(`/api${path}`, {
-    method, credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
+    // O plano gratuito pode demorar para despertar; não repetir POST automaticamente.
+    method, credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(import.meta.env.PROD ? 90000 : 10000)]) : AbortSignal.timeout(import.meta.env.PROD ? 90000 : 10000),
     headers: {
       ...(body && !multipart ? { 'Content-Type': 'application/json' } : {}),
     },

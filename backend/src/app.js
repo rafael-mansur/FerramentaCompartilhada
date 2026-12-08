@@ -8,11 +8,22 @@ import administracao from './routes/administracao.js';
 import notificacoes from './routes/notificacoes.js';
 import { verificarOrigem } from './middlewares/autenticacao.js';
 import { pastaUploads } from './middlewares/capa.js';
+import { configuracaoHttp, configuracaoStorage } from './lib/ambiente.js';
+import { verificarProxy } from './middlewares/proxy.js';
 
 const app = express();
+const ambiente = configuracaoHttp();
+configuracaoStorage();
 
 app.disable('x-powered-by');
+app.set('trust proxy', ambiente.proxy);
+app.use((_req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' });
+  next();
+});
+app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use(express.json({ limit: '32kb' }));
+app.use('/api', verificarProxy);
 app.use('/api', verificarOrigem);
 app.use('/uploads', express.static(pastaUploads));
 

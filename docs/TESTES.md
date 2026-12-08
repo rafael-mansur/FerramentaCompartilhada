@@ -1,6 +1,62 @@
 # Verificação atual — 08/12/2026
 
-## Preparação do commit de perfil, reputação e administração — IA-32
+## Hospedagem — resultado atual (IA-34)
+
+- Branch de trabalho: **feature/hospedagem**. main e a tag remota de segurança
+  permanecem no commit **3904b50**, com autoria preservada. IA-34 implementou
+  localmente; IA-35 autoriza o commit/push exclusivamente na nova branch.
+  Nenhum merge ou deploy externo; os três painéis requerem login.
+- `backend`: `npm.cmd test` → **71 testes aprovados, zero falhas**: 59 anteriores,
+  nove de configuração/proxy/segurança e três de integração de Storage/RLS.
+- `frontend`: `npm.cmd run build` → aprovado, 24 módulos. Configuração Vercel
+  validada contra o schema oficial; Blueprint Render também conferido com seu
+  schema oficial usando conversão restrita do subconjunto YAML presente no arquivo.
+- `prisma:validate` aprovado; `db:deploy`/`db:status` confirmam **seis migrações**
+  e banco atualizado. A sexta habilita RLS sem remover dados ou mudar modelos.
+- Comparação por contagem e hash dos nove modelos com IDs antes/depois: mesmos
+  **4 usuários, 5 categorias, 6 anúncios, 11 reservas, 2 avaliações de pessoa,
+  1 de anúncio, 1 denúncia, 1 ação de moderação e 2 notificações**.
+  A ação/notificações já existiam antes desta etapa. Sessões transitórias não
+  entram nessa comparação; login/testes podem limpar sessões já expiradas.
+- Arquivos de teste são exclusivos, removidos pelos próprios testes. Nenhuma
+  migração/importação de dados para Supabase ou alteração dos arquivos .env locais.
+- Auditoria final do frontend: **zero vulnerabilidades reportadas**. Nenhuma
+  dependência nova foi mantida; lockfiles permanecem preservados.
+- Revisão de entrega: 29 arquivos alterados/novos, cinco Markdown com 17 links
+  locais válidos, diff de código consistente e nenhuma credencial local encontrada
+  nos arquivos preparados. .env, uploads, dependências e gerados permanecem fora
+  do Git. Consulta remota final confirmou main, feature/hospedagem e commit da
+  tag em 3904b50; somente o diretório de trabalho contém as adaptações novas.
+- Aviso de depreciação de `pg` já conhecido permanece, sem falha na suíte.
+
+| Cenário novo | Evidência local |
+|---|---|
+| Produção inválida | Origem sem HTTPS/com caminho, segredo ausente, storage local ou configuração incompleta são rejeitados |
+| Proxy/origem | Domínio exato aceito com segredo; domínio externo, sufixo forjado, cross-site e acesso direto sem segredo retornam 403 |
+| IP do cliente | Header encaminhado somente após autenticar o proxy; valor inválido usa req.ip; segredo forjado rejeitado |
+| Cookie | Produção mantém HttpOnly/Strict, acrescenta Secure e não define Domain |
+| Banco | Runtime produção exige verificação TLS e não aceita downgrade por parâmetros da URL; local preserva conexão atual |
+| Storage | Bytes, MIME e credencial enviados ao bucket configurado; remoção rejeita URL de outro projeto/bucket, query ou caminho inválido |
+| Falha do provedor | 503 sem segredo/detalhes externos; nenhum fallback em disco e registro anterior preservado |
+| Capa/foto remota | Upload, manutenção na edição, substituição, limpeza e remoção por HTTP/banco; terceiro não altera anúncio |
+| RLS | Dez tabelas protegidas; proprietário mantém acesso da API; regras anteriores continuam passando |
+| Memória scrypt | Duas derivações simultâneas em produção; terceira retorna 503, hashes distintos e senha continua válida |
+| Vercel | Destinos HTTPS e configuração válidos; ausência de variáveis ou origem malformada interrompe configuração |
+
+Refinamentos registrados: uma pasta vazia temporária da migração fez o Prisma
+emitir P3015; removida somente essa pasta criada na etapa, mantido o SQL válido,
+e nova execução confirmou seis migrações aplicadas. Não houve reset ou resolve
+manual de migração. Pacote de configuração Vercel chegou a ser instalado, trouxe
+alertas transitivos e foi removido; configuração final usa o formato nativo.
+
+**Pendente na nuvem:** criar/configurar serviços e segredos, implantar a branch,
+validar cadeia TLS real, permissões do bucket, cookies/headers/IP através da
+Vercel, login/reload/logout, fluxo completo, primeira requisição após inatividade
+e persistência após redeploy. Os testes de provedor usam simulação controlada;
+não provam autenticação nem persistência de um projeto Supabase existente.
+Revisão visual de edição de capa remota e celular continua pendente.
+
+## Histórico — preparação do commit de perfil, reputação e administração — IA-32
 
 Os cinco Markdown foram conciliados com a implementação: execução/uso no
 README, requisitos/modelos/rastreabilidade na documentação-mestre, instruções

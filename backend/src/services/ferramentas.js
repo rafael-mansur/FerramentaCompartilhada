@@ -110,7 +110,13 @@ export async function salvarFerramenta(body, usuarioId, id, arquivo) {
   }
   if (capaAnterior !== resultado.imagemUrl) {
     try {
-      if (capaAnterior?.startsWith('/uploads/') && !await getPrisma().ferramenta.count({ where: { imagemUrl: capaAnterior } })) await removerCapa(capaAnterior);
+      if (capaAnterior) {
+        const [ferramentas, usuarios] = await Promise.all([
+          getPrisma().ferramenta.count({ where: { imagemUrl: capaAnterior } }),
+          getPrisma().usuario.count({ where: { fotoUrl: capaAnterior } }),
+        ]);
+        if (!ferramentas && !usuarios) await removerCapa(capaAnterior);
+      }
     } catch { console.error('Não foi possível conferir a remoção da capa antiga.'); }
   }
   return resultado;
