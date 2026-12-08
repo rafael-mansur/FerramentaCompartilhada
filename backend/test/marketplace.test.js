@@ -21,10 +21,10 @@ const dadosFerramenta = (extras = {}) => ({
   bairro: `Bairro ${sufixo}`, cidade: 'Cidade Fictícia', uf: 'SC', ...extras,
 });
 
-async function request(path, usuario, method = 'GET', body) {
+async function request(path, usuario = dono, method = 'GET', body) {
   const multipart = body instanceof FormData;
   const response = await fetch(`${base}/api${path}`, {
-    method, headers: { ...(!multipart ? { 'Content-Type': 'application/json' } : {}), ...(usuario ? { 'x-usuario-demo': String(usuario.id) } : {}) },
+    method, headers: { ...(!multipart ? { 'Content-Type': 'application/json' } : {}), ...(usuario ? { Cookie: usuario.cookie } : {}) },
     ...(body ? { body: multipart ? body : JSON.stringify(body) } : {}),
   });
   return { status: response.status, data: await response.json() };
@@ -42,13 +42,19 @@ async function reservar(item, inicio = dia(2), fim = dia(4), usuario = interessa
 }
 
 before(async () => {
-  dono = await prisma.usuario.create({ data: { nome: 'Dono Teste', email: `dono-${sufixo}@example.test` } });
-  interessado = await prisma.usuario.create({ data: { nome: 'Interessado Teste', email: `interessado-${sufixo}@example.test` } });
-  terceiro = await prisma.usuario.create({ data: { nome: 'Outro Perfil Teste', email: `terceiro-${sufixo}@example.test` } });
-  categoria = await prisma.categoria.create({ data: { nome: `Categoria ${sufixo}` } });
   server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
+  async function conta(nome, prefixo) {
+    const response = await fetch(`${base}/api/auth/cadastro`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, email: `${prefixo}-${sufixo}@example.test`, telefone: '11900000000', senha: 'Senha de teste marketplace 2026!' }) });
+    assert.equal(response.status, 201);
+    return { ...await response.json(), cookie: response.headers.get('set-cookie').split(';')[0] };
+  }
+  dono = await conta('Dono Teste', 'dono');
+  interessado = await conta('Interessado Teste', 'interessado');
+  terceiro = await conta('Outro Perfil Teste', 'terceiro');
+  categoria = await prisma.categoria.create({ data: { nome: `Categoria ${sufixo}` } });
 });
 
 after(async () => {
@@ -60,7 +66,7 @@ after(async () => {
   if (categoria) await prisma.categoria.delete({ where: { id: categoria.id } });
   if (categoriasExtras.length) await prisma.categoria.deleteMany({ where: { id: { in: categoriasExtras } } });
   for (const capa of capas) await removerCapa(capa);
-  if (dono && interessado && terceiro) await prisma.usuario.deleteMany({ where: { id: { in: [dono.id, interessado.id, terceiro.id] } } });
+  await prisma.usuario.deleteMany({ where: { email: { endsWith: `-${sufixo}@example.test` } } });
   await prisma.$disconnect();
 });
 

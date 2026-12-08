@@ -1,15 +1,25 @@
 import { getPrisma } from '../src/lib/prisma.js';
+import { criarSenhaHash } from '../src/lib/senhas.js';
 
 const prisma = getPrisma();
 
 try {
+  const senha = process.env.SEED_TEST_PASSWORD;
+  if (!senha || senha.length < 8 || senha.length > 100) throw new Error('Configure SEED_TEST_PASSWORD com 8 a 100 caracteres no backend/.env.');
+  const senhaHash = await criarSenhaHash(senha);
   await prisma.$transaction(async (tx) => {
     for (const usuario of [
-      { nome: 'Ana Demo', email: 'ana@example.test', bairro: 'Bairro Exemplo' },
-      { nome: 'Bruno Demo', email: 'bruno@example.test', bairro: 'Bairro Modelo' },
+      { nome: 'Ana Teste', email: 'ana@example.test', telefone: '11900000001', bairro: 'Bairro Exemplo' },
+      { nome: 'Bruno Teste', email: 'bruno@example.test', telefone: '11900000002', bairro: 'Bairro Modelo' },
     ]) {
-      await tx.usuario.upsert({ where: { email: usuario.email }, update: {}, create: usuario });
+      const existente = await tx.usuario.findUnique({ where: { email: usuario.email } });
+      if (!existente) await tx.usuario.create({ data: { ...usuario, senhaHash } });
+      else if (!existente.senhaHash) await tx.usuario.update({ where: { id: existente.id }, data: {
+        senhaHash, telefone: existente.telefone || usuario.telefone,
+        ...(existente.nome.endsWith(' Demo') ? { nome: usuario.nome } : {}),
+      } });
     }
+    if (process.argv.includes('--usuarios')) return;
 
     for (const nome of ['Ferramentas Elétricas', 'Jardinagem', 'Construção', 'Limpeza']) {
       await tx.categoria.upsert({ where: { nome }, update: {}, create: { nome } });
@@ -34,7 +44,9 @@ try {
     }
   });
 
-  console.log('Seed concluído: dois perfis, quatro categorias e três anúncios fictícios garantidos, sem sobrescrever dados existentes.');
+  console.log(process.argv.includes('--usuarios')
+    ? 'Duas contas de teste completas garantidas. Senhas existentes, anúncios e reservas foram preservados.'
+    : 'Seed concluído: duas contas de teste completas, quatro categorias e três anúncios fictícios garantidos. Senhas já definidas foram preservadas.');
 } catch {
   console.error('Não foi possível executar o seed. Verifique o banco, a configuração e as migrações.');
   process.exitCode = 1;

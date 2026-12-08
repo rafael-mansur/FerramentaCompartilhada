@@ -1,22 +1,22 @@
 import { Router } from 'express';
-import { usuarioDemo } from '../middlewares/usuario-demo.js';
+import { exigirAutenticacao } from '../middlewares/autenticacao.js';
 import { receberCapa } from '../middlewares/capa.js';
 import * as controller from '../controllers/marketplace.js';
 
 const routes = Router();
+routes.use(exigirAutenticacao);
 routes.get('/categorias', controller.categorias);
-routes.get('/usuarios-demo', controller.usuariosDemo);
 routes.get('/ferramentas', controller.listar);
-routes.get('/ferramentas/minhas', usuarioDemo, controller.minhas);
+routes.get('/ferramentas/minhas', controller.minhas);
 routes.get('/ferramentas/:id', controller.detalhes);
-routes.post('/ferramentas', usuarioDemo, receberCapa, controller.criar);
-routes.put('/ferramentas/:id', usuarioDemo, receberCapa, controller.editar);
-routes.patch('/ferramentas/:id/desativar', usuarioDemo, controller.desativar);
-routes.post('/reservas', usuarioDemo, controller.solicitar);
-routes.get('/reservas/minhas', usuarioDemo, controller.minhasReservas);
-routes.get('/reservas/recebidas', usuarioDemo, controller.recebidas);
+routes.post('/ferramentas', receberCapa, controller.criar);
+routes.put('/ferramentas/:id', receberCapa, controller.editar);
+routes.patch('/ferramentas/:id/desativar', controller.desativar);
+routes.post('/reservas', controller.solicitar);
+routes.get('/reservas/minhas', controller.minhasReservas);
+routes.get('/reservas/recebidas', controller.recebidas);
 for (const acao of ['aprovar', 'recusar', 'cancelar', 'concluir']) {
-  routes.patch(`/reservas/:id/${acao}`, usuarioDemo, controller.decidir(acao));
+  routes.patch(`/reservas/:id/${acao}`, controller.decidir(acao));
 }
 
 export default routes;

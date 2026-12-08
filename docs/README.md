@@ -3,12 +3,20 @@
 
 Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de ferramentas entre vizinhos.
 
+**Atualização local: 08/12/2026.** Cadastro e login reais implementados, com sessão
+obrigatória antes de acessar o catálogo. Alterações ainda não publicadas no GitHub.
+Login, cadastro, ajuste da senha e documentação são reunidos em um único commit
+local com autoria de **Wendell-Aurelio**, conforme solicitação da equipe.
+O registro dos prompts e da execução assistida está no IA-26 de DOCUMENTACAO_IA.md.
+
 ## Objetivo
 
 Permitir que moradores anunciem ferramentas de uso eventual e que outros usuários solicitem seu aluguel ou empréstimo.
 
 ## Funcionalidades implementadas no protótipo local
 
+- Cadastro com nome, e-mail, telefone com DDD e senha; login e logout.
+- Sessão persistida no PostgreSQL por oito horas, com cookie HttpOnly/SameSite=Strict.
 - Cadastro e gerenciamento de ferramentas.
 - Categorias de ferramentas.
 - Nova categoria digitada no anúncio e imagem de capa enviada do computador.
@@ -38,7 +46,7 @@ gerenciamento de anúncios e painéis de reservas enviadas/recebidas.
 PostgreSQL 16 configurado via Docker Compose, com volume persistente.
 Prisma 7 conectado ao banco, com migração inicial de Usuário, Categoria,
 Ferramenta e Reserva. A rota `GET /api/health/db` testa a conexão PostgreSQL.
-O seed inclui dois perfis fictícios, quatro categorias e três anúncios ilustrativos.
+O seed inclui duas contas completas de teste, quatro categorias e três anúncios ilustrativos.
 O fluxo de anúncios e reservas está implementado e validado por testes de API.
 A revisão manual das novas telas e o ensaio da apresentação ainda estão pendentes.
 Consulte [a matriz de verificação e o checklist manual](TESTES.md).
@@ -86,6 +94,7 @@ npm.cmd ci
 npm.cmd run db:configure
 npm.cmd run prisma:generate
 npm.cmd run db:deploy
+# Antes do seed, preencha SEED_TEST_PASSWORD no backend/.env (8–100 caracteres).
 npm.cmd run db:seed
 npm.cmd run dev
 ```
@@ -125,8 +134,9 @@ execute `npm.cmd run dev` em `backend` no terminal que deseja manter.
 O nodemon pode permanecer aberto após um erro; encerre a tentativa duplicada
 também antes de começar de novo. Não encerre todos os processos Node do computador.
 
-A mensagem `API disponível` só deve aparecer após a porta estar aberta. Abra
-`http://127.0.0.1:3000/api/ferramentas` para conferir a versão com o catálogo.
+A mensagem `API disponível` só deve aparecer após a porta estar aberta. Confira
+o catálogo entrando na sua conta pela interface; `/api/ferramentas` exige cookie
+de sessão e responde 401 quando aberto sem autenticação.
 O endereço da interface é `http://127.0.0.1:5173/`; a porta 3000 é somente da API.
 
 ## Executar o frontend no Windows
@@ -140,7 +150,8 @@ npm.cmd run dev
 ```
 
 Se as dependências já estiverem instaladas, basta executar `npm.cmd run dev`.
-Abra `http://127.0.0.1:5173/`. A página apresenta o projeto, catálogo e navegação.
+Abra `http://127.0.0.1:5173/`. A página apresenta login/cadastro; após entrar,
+o catálogo e a navegação ficam disponíveis.
 O painel técnico de conexão foi removido a pedido do estudante. Falhas ao carregar
 dados ou realizar ações continuam apresentando mensagens; se o carregamento
 inicial falhar, é possível usar Tentar novamente. Não há consulta periódica à
@@ -166,9 +177,29 @@ O resultado fica em `frontend/dist/`, ignorado pelo Git. O proxy descrito acima
 é de desenvolvimento; o build não inclui um servidor de API nem uma configuração
 de hospedagem integrada. Nesta etapa, utilize `npm.cmd run dev` para a integração.
 
-Selecione Ana Demo ou Bruno Demo no cabeçalho para alternar o papel na demonstração.
-Os botões do catálogo, anúncios e reservas executam operações reais no banco local.
-Esse seletor é propositalmente simples e não constitui autenticação.
+O sistema abre na tela de login. Use Cadastre-se para criar uma conta com nome,
+e-mail, telefone com DDD e senha de 8 a 100 caracteres. A tela informa somente
+o mínimo de 8 caracteres, mantendo o máximo sem exibição. O cadastro já inicia a
+sessão. O cabeçalho mostra o nome da pessoa e o botão Sair; para usar outra conta,
+saia e entre com outro e-mail. Não existe mais seletor de perfis.
+
+Contas locais de teste: `ana@example.test` (Ana Teste, telefone fictício
+11900000001) e `bruno@example.test` (Bruno Teste, 11900000002). A senha inicial
+é definida por `SEED_TEST_PASSWORD` em `backend/.env`, ignorado pelo Git.
+O seed não redefine senhas de contas já configuradas.
+
+Para atualizar **somente** as duas contas em um banco existente, sem criar
+anúncios/categorias de exemplo novamente, após aplicar a migração execute em backend:
+
+```powershell
+node --env-file=.env prisma/seed.js --usuarios
+```
+
+Para um banco existente, a atualização é `npm.cmd run prisma:generate` e
+`npm.cmd run db:deploy`. Não use reset. A migração preserva IDs, anúncios e reservas;
+usuários antigos sem senha permanecem sem acesso até provisionamento explícito.
+Os campos senhaHash/telefone aceitam nulo no esquema somente para essa transição;
+todo cadastro novo exige ambos pela API. O seed completa Ana/Bruno sem trocar IDs.
 
 ## Executar o PostgreSQL 16 no Windows
 
@@ -297,7 +328,7 @@ npm.cmd run test:db
 - `prisma:generate`: gera o cliente local ignorado pelo Git. Execute após
   `npm.cmd ci` e após mudar o modelo.
 - `db:deploy`: aplica as migrações existentes sem apagar o banco.
-- `db:seed`: garante Ana Demo, Bruno Demo, quatro categorias e três ferramentas
+- `db:seed`: garante Ana Teste, Bruno Teste, quatro categorias e três ferramentas
   ilustrativas sem sobrescrever registros existentes. As ferramentas são
   identificadas por título/proprietário; renomear uma delas pode levar o seed
   a recriar o anúncio original. Não execute o seed durante a apresentação.
@@ -312,7 +343,7 @@ Não edite uma migração já aplicada.
 O arquivo `prisma.config.ts` configura a CLI do Prisma 7; a aplicação continua
 em JavaScript. O cliente Prisma gerado em TypeScript é executado pelo Node 24.
 A conexão usa `@prisma/adapter-pg`, com limite de cinco conexões e timeout
-de aquisição de cinco segundos. Não existe autenticação real nesta etapa.
+de aquisição de cinco segundos. Autenticação real foi adicionada em 08/12/2026.
 
 Com a API em execução:
 
@@ -334,10 +365,10 @@ todas essas regras de negócio.
 ## Demonstração do marketplace
 
 1. Inicie banco, backend e frontend conforme as seções anteriores.
-2. No cabeçalho, escolha Bruno Demo; abra a furadeira de Ana e solicite três
+2. Entre como Bruno; abra a furadeira de Ana e solicite três
    datas consecutivas: R$ 15 por dia, total R$ 45. A reserva começa pendente.
-3. Troque para Ana Demo; em Solicitações recebidas, aprove o pedido.
-4. Troque para Bruno e veja o status e endereço fictício em Minhas reservas.
+3. Use Sair e entre como Ana; em Solicitações recebidas, aprove o pedido.
+4. Saia e entre como Bruno para ver o status e endereço fictício em Minhas reservas.
 5. Envie outro pedido para o mesmo período. Ao tentar aprová-lo como Ana,
    a API rejeita com conflito e mantém o pedido pendente.
 6. Use a escada gratuita para demonstrar retirada/devolução na mesma data.
@@ -394,12 +425,28 @@ para envio de arquivo no campo `capa`. Para categoria digitada, use
 
 ## Contrato resumido da API
 
-Identificação local: header `x-usuario-demo` com um ID retornado por
-`GET /api/usuarios-demo`. Não é login; use apenas dados fictícios.
+Identificação: cookie de sessão HttpOnly emitido em login/cadastro, enviado
+automaticamente pelo navegador na mesma origem. O header `x-usuario-demo` não é
+aceito e `/api/usuarios-demo` foi removido. Todas as rotas de categorias, ferramentas
+e reservas retornam 401 sem sessão válida. Rotas health permanecem para diagnóstico.
+
+| Autenticação | Função |
+|---|---|
+| `POST /api/auth/cadastro` | Nome, email, telefone, senha; cria conta e inicia sessão |
+| `POST /api/auth/login` | Email e senha; inicia sessão |
+| `GET /api/auth/eu` | Dados da conta autenticada, sem hash de senha |
+| `POST /api/auth/logout` | Revoga sessão e limpa cookie |
+
+Sessão fixa de oito horas, token aleatório de 32 bytes e somente SHA-256 do token
+no banco. Senhas usam scrypt (N=131072, r=8, p=1), salt individual e comparação
+em tempo constante. Cadastro/login têm limite de 30 tentativas por IP a cada
+15 minutos, mantido na memória deste processo. POST/PUT/PATCH/DELETE rejeitam
+Origin diferente do Host e `Sec-Fetch-Site: cross-site`; o proxy Vite preserva Host.
+Cookie Secure é habilitado em NODE_ENV=production e exige HTTPS nesse ambiente.
 
 | Rotas | Função |
 |---|---|
-| `GET /api/categorias`, `GET /api/usuarios-demo` | Dados do seletor e categorias |
+| `GET /api/categorias` | Categorias para anúncios e filtros |
 | `GET /api/ferramentas` | Catálogo; filtros `nome`, `categoriaId`, `bairro`, `modalidade` |
 | `GET /api/ferramentas/:id` | Detalhes públicos |
 | `GET /api/ferramentas/minhas` | Anúncios do perfil, inclusive desativados |
@@ -430,10 +477,15 @@ de validações, modalidades, permissões, transições, endereço público e du
 aprovações concorrentes. O driver pg ainda emite um aviso de depreciação em
 transações; os testes passam e o aviso está documentado.
 
-O foco acadêmico é o fluxo local completo. Login real, pagamentos online, chat,
-galeria de múltiplas imagens e publicação da aplicação em nuvem permanecem fora
-do escopo. O envio do código ao GitHub foi autorizado pelo estudante e está
-registrado no IA-22. Kanban e revisão acadêmica da dupla continuam pendentes.
+O projeto começou como entrega acadêmica e está evoluindo para um sistema
+funcional. Login real já está implementado; recuperação de senha, verificação de
+e-mail/telefone, pagamentos online, chat, galeria e hospedagem não fazem parte
+desta alteração. O envio inicial ao GitHub está no IA-22; a evolução de login
+é consolidada no commit local `feat: adiciona login e cadastro`, com autoria de
+Wendell-Aurelio. O envio foi solicitado, mas não executado por recusa da permissão
+de execução no ambiente; a revisão continua sem publicação remota.
+Kanban e revisão da dupla
+continuam pendentes. Testes atuais: 28 aprovados; consulte TESTES.md.
 
 ## Documentação
 

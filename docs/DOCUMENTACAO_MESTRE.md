@@ -1,9 +1,9 @@
 # FerramentaCompartilhada — Documentação-mestre do projeto
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
-**Versão:** 1.3 — documentação consolidada e rastreabilidade do MVP  
-**Atualização:** 10/11/2026  
-**Situação atual verificada em 10/11/2026:** MVP local implementado com anúncios, categoria digitada, upload de capa, catálogo, filtros, perfis demo, reservas e decisões do proprietário, incluindo cancelamento de aprovadas por ambos os participantes. Dezoito testes aprovados e build React concluído. Revisão visual das novas telas, ensaio completo e evidências de GitHub/Kanban pendentes. Consulte `TESTES.md` nesta pasta. Os checkpoints históricos abaixo descrevem o estado anterior à implementação.  
+**Versão:** 1.4 — evolução para contas e autenticação reais  
+**Atualização:** 08/12/2026  
+**Situação atual:** cadastro, login, sessão e logout implementados localmente, substituindo os perfis demo. Marketplace exige autenticação. Dois usuários de teste completos preservam os IDs, anúncios e reservas anteriores. Migração aplicada; 28 testes aprovados e build React concluído. Telas de login/cadastro inspecionadas no Chrome; fluxo completo pelo navegador e celular ainda pendente. Commit local da evolução e dos cinco Markdown com autoria de Wendell-Aurelio; título atual solicitado: `feat: adiciona login e cadastro`. Push solicitado, mas não executado por recusa de permissão no ambiente. A seção 20 descreve a evolução atual; os checkpoints históricos descrevem estados anteriores.  
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST   
 
 
@@ -113,11 +113,12 @@ Muitas pessoas precisam de uma furadeira, escada ou cortador de grama poucas vez
 
 ### 3.2 Papéis no sistema
 
-- **Visitante/usuário de demonstração:** explora catálogo, pesquisa e consulta informações públicas.
+- **Visitante:** acessa login ou cadastro; precisa entrar para acessar o marketplace.
 - **Proprietário:** cadastra, edita e desativa anúncios próprios; aprova ou recusa solicitações; acompanha suas ferramentas.
 - **Solicitante:** consulta ferramentas, escolhe datas, envia pedidos, acompanha status e cancela quando permitido.
 
-Uma mesma pessoa pode ser proprietária e solicitante. **Para a primeira versão**, perfis podem ser **pré-cadastrados e alternados por um seletor de demonstração**; esse seletor **não substitui autenticação nem fornece segurança de produção**.
+Uma mesma conta pode anunciar e solicitar reservas. Desde 08/12/2026, a identidade
+vem de login com e-mail e senha, mantido por sessão no servidor; o seletor demo foi removido.
 
 ### 3.3 Proposta de identidade visual
 
@@ -133,7 +134,7 @@ Interface limpa, responsiva e confiável; paleta sugerida com **verde** como cor
 - Visualização dos detalhes da ferramenta.
 - Cadastro de ferramentas com proprietário, categoria existente ou digitada em Outra categoria, descrição, uma capa enviada ou ilustração, endereço obrigatório, tipo de oferta e preço quando pago. Categoria digitada e upload simples autorizados pelo estudante em 10/11/2026.
 - Edição e desativação de anúncios pelo proprietário.
-- Perfis de demonstração para testar o fluxo entre duas pessoas.
+- Cadastro/login reais e duas contas completas de teste para validar o fluxo entre duas pessoas.
 - Solicitação de reserva com data de retirada e devolução.
 - Regra de **mesma data** para modalidade gratuita.
 - Cálculo de diárias e valor total para modalidade paga.
@@ -203,9 +204,13 @@ APROVADA ---- CANCELAR (proprietário ou solicitante) ----> CANCELADA
 
 No MVP, **CONCLUIDA** será marcada pelo proprietário após a devolução; ela continua no histórico. Reservas concluídas referem-se a utilização já encerrada e não devem causar bloqueio de novos períodos futuros. O backend valida quem executa cada transição. **Não permitir mudanças arbitrárias de status** enviadas diretamente pelo frontend.
 
-### 5.3 Segurança e simplicidade acadêmica
+### 5.3 Segurança e evolução funcional
 
-Como as contas de demonstração não possuem autenticação de verdade, **não utilizar endereços reais, publicar a aplicação na internet nem prometer privacidade de produção**. Em APIs de listagem e detalhes públicos, **não retornar o endereço completo**, mesmo que a interface não o exiba. Um produto real precisaria de autenticação, autorização robusta e medidas de proteção de dados antes de qualquer lançamento.
+O login real foi autorizado e implementado em 08/12/2026. Regras de propriedade
+continuam validadas no backend, usando somente a conta da sessão. Listagens e
+detalhes do catálogo não retornam endereço completo. Dados das contas de teste
+são fictícios. Hospedagem pública e preparação integral de produção não fazem
+parte desta etapa; limites atuais constam na seção 20.
 
 ---
 
@@ -219,7 +224,7 @@ Como as contas de demonstração não possuem autenticação de verdade, **não 
 | RF-04 | Cadastrar anúncio | Rejeita ausência de campos obrigatórios e grava anúncio válido. |
 | RF-05 | Editar próprio anúncio | Alterações válidas são persistidas e exibidas no catálogo. |
 | RF-06 | Desativar anúncio | Anúncio desativado deixa de aceitar novas reservas e mantém histórico. |
-| RF-07 | Alternar usuário demo | É possível simular proprietário e interessado para testar o fluxo. |
+| RF-07 | Autenticar usuário real | Cadastro/login abrem o marketplace; logout revoga acesso; sem sessão, API retorna 401. |
 | RF-08 | Solicitar reserva | Cria pedido PENDENTE com datas válidas para ferramenta ativa. |
 | RF-09 | Limitar empréstimo grátis | Reserva gratuita com datas diferentes é rejeitada na API. |
 | RF-10 | Calcular aluguel | API calcula dias inclusivos e total em BRL corretamente. |
@@ -267,6 +272,7 @@ FERRAMENTA (1) ----- (N) RESERVA
 - `id`: chave primária.
 - `nome`: texto obrigatório.
 - `email`: texto único para identificação demonstrativa.
+- `telefone`, `senhaHash`: acrescentados em 08/12/2026; cadastro real exige ambos, com e-mail único normalizado. Detalhes da transição e de Sessao na seção 20.
 - `bairro`: texto opcional para perfil.
 - `createdAt`, `updatedAt`: datas de auditoria.
 
@@ -312,7 +318,7 @@ A remoção visual de um anúncio será preferencialmente **desativação lógic
 
 ### 8.1 Fluxo A — Anunciar ferramenta
 
-1. Selecionar perfil demonstrativo do proprietário.
+1. Entrar na conta do proprietário com e-mail e senha.
 2. Abrir **Anunciar ferramenta**.
 3. Informar título, descrição, categoria existente ou Outra categoria (nome digitado), modalidade e imagem ilustrativa ou arquivo de capa.
 4. Se `ALUGUEL`, informar preço diário positivo; se `EMPRESTIMO`, ocultar e ignorar o preço.
@@ -322,7 +328,7 @@ A remoção visual de um anúncio será preferencialmente **desativação lógic
 
 ### 8.2 Fluxo B — Solicitar uma reserva
 
-1. Selecionar outro perfil demonstrativo, diferente do dono.
+1. Entrar em outra conta, diferente do proprietário da ferramenta.
 2. Localizar a ferramenta no catálogo.
 3. Abrir os detalhes e escolher retirada e devolução.
 4. Frontend exibe prévia: diárias e valor total ou **Grátis — máximo de 1 dia**.
@@ -347,6 +353,7 @@ Reiniciar frontend/backend e contêiner sem excluir o volume do PostgreSQL. Anú
 
 | Página | Elementos necessários | Ações principais |
 |---|---|---|
+| Login/Cadastro | Formulários de entrada e criação de conta, mensagens de erro, mostrar senha | Entrar, cadastrar e alternar entre as duas telas |
 | 1. Início/Catálogo | Cabeçalho, busca, categorias, filtros, cartões com foto e selo Grátis/preço | Pesquisar e abrir detalhes |
 | 2. Detalhes/Reserva | Foto maior, descrição, categoria, proprietário, bairro/cidade, modalidade, datas, total | Enviar solicitação |
 | 3. Anunciar/Editar | Formulário, modalidade, preço condicional, imagem de referência e endereço completo | Salvar/editar |
@@ -437,19 +444,25 @@ FerramentaCompartilhada/
 
 ## 11. Contrato da API REST implementado
 
-A API responde com JSON no prefixo `/api`. A identidade demo vem do header `x-usuario-demo`. Criação/edição de anúncio também aceitam multipart com campo `capa`. O formulário usa `categoriaId=OUTRA` e `categoriaNome` para categoria digitada. Os arquivos da capa são servidos em `/uploads/`.
+A API responde com JSON no prefixo `/api`. A identidade vem do cookie de sessão;
+`x-usuario-demo` não autentica. Todas as rotas do marketplace exigem sessão válida.
+Criação/edição de anúncio aceitam multipart com campo `capa`; o formulário usa
+`categoriaId=OUTRA` e `categoriaNome`. Capas são servidas em `/uploads/`.
 
 | Método e rota | Função | Observação |
 |---|---|---|
 | `GET /api/health` | Confirmar API online | Retorna status simples |
 | `GET /api/health/db` | Confirmar conexão PostgreSQL | Retorna 503 se banco indisponível |
 | `GET /api/categorias` | Listar categorias | Dados pré-carregados |
-| `GET /api/usuarios-demo` | Listar perfis demonstrativos | **Somente ambiente local** |
+| `POST /api/auth/cadastro` | Criar conta e iniciar sessão | Nome, email, telefone, senha |
+| `POST /api/auth/login` | Iniciar sessão | Email e senha |
+| `GET /api/auth/eu` | Consultar conta atual | Requer cookie válido |
+| `POST /api/auth/logout` | Encerrar sessão | Revoga token no banco e limpa cookie |
 | `GET /api/ferramentas` | Catálogo com filtros | Apenas anúncios ativos; omitir endereço completo |
 | `GET /api/ferramentas/minhas` | Anúncios do perfil selecionado | Inclui endereço próprio e desativados |
 | `GET /api/ferramentas/:id` | Detalhes públicos | Omitir endereço completo |
-| `POST /api/ferramentas` | Criar anúncio | Identidade demo resolvida no servidor em ambiente local |
-| `PUT /api/ferramentas/:id` | Editar anúncio | Conferir se é do proprietário demo selecionado |
+| `POST /api/ferramentas` | Criar anúncio | Proprietário é a conta da sessão |
+| `PUT /api/ferramentas/:id` | Editar anúncio | Conferir se é da conta autenticada |
 | `PATCH /api/ferramentas/:id/desativar` | Desativar | Preservar reservas históricas |
 | `POST /api/reservas` | Solicitar | Recalcular dias/total; status PENDENTE |
 | `GET /api/reservas/minhas` | Reservas solicitadas | Filtrar por perfil demo selecionado |
@@ -459,7 +472,9 @@ A API responde com JSON no prefixo `/api`. A identidade demo vem do header `x-us
 | `PATCH /api/reservas/:id/cancelar` | Cancelar pendente ou aprovada | Pendente: solicitante; aprovada: solicitante ou proprietário |
 | `PATCH /api/reservas/:id/concluir` | Concluir aprovada | Somente proprietário |
 
-**Identificação acadêmica:** o header seleciona um perfil existente; não há senha, sessão nem autenticação real. Essa simplificação foi mantida após discussão com o estudante para priorizar a demonstração local. Rotas e middleware estão em `backend/src/routes/marketplace.js` e `backend/src/middlewares/usuario-demo.js`.
+**Identificação atual:** sessão de oito horas, cookie HttpOnly/SameSite=Strict,
+Secure em produção. Middleware em `backend/src/middlewares/autenticacao.js`;
+rotas de conta em `backend/src/routes/autenticacao.js`. Middleware e rota demo removidos.
 
 **Códigos de erro esperados:** `400` para dados inválidos, `404` para recurso inexistente, `403` para operação não permitida no modo de demonstração, `409` para conflito de período ou estado, `500` para falha inesperada com mensagem segura ao usuário. A resposta de erros deve seguir formato uniforme, por exemplo `{ "erro": "PERIODO_INDISPONIVEL", "mensagem": "A ferramenta já está reservada nessas datas." }`.
 
@@ -467,7 +482,11 @@ A API responde com JSON no prefixo `/api`. A identidade demo vem do header `x-us
 
 ## 12. Etapas de produção e critérios de conclusão
 
-**Leitura desta seção:** as etapas abaixo preservam o plano inicial. O estado atual por marco é: ambiente/banco implementados; catálogo/anúncios/reservas implementados com testes de API; acabamento visual e ensaio ainda pendentes; GitHub/Kanban e revisão acadêmica da dupla não comprovados. Os dois parágrafos “Status em 10/11” abaixo são checkpoints anteriores à implementação. Nenhum commit foi realizado pela IA; commits futuros dependem de autorização.
+**Leitura desta seção:** as etapas abaixo preservam o plano inicial. Ambiente,
+banco e marketplace foram implementados e publicados em novembro (IA-22).
+Cadastro/login foram adicionados localmente em dezembro (seção 20), sem publicação.
+Kanban e revisão acadêmica da dupla continuam pendentes. Os parágrafos “Status
+em 10/11” abaixo são checkpoints anteriores à implementação.
 
 O plano adotou desenvolvimento incremental, com entregas verificáveis e testes.
 Commits representam marcos quando autorizados; a publicação inicial foi
@@ -549,7 +568,9 @@ de que todas as atividades de gestão já foram realizadas.
 
 ### 13.1 Divisão inicial de responsabilidades
 
-**Divisão proposta, não evidência de trabalho realizado pela dupla.** Os nomes dos integrantes e as contribuições efetivas ainda precisam ser informados e revisados pelos estudantes; não atribuir automaticamente a alguém o código gerado com IA.
+**Divisão inicial proposta, não evidência de trabalho realizado pela dupla.**
+As contribuições informadas posteriormente e a autoria autorizada para a evolução
+de autenticação estão na seção 13.4; a divisão A/B abaixo continua sendo proposta.
 
 **Integrante A:** banco, Docker, Prisma, API Express e testes de regras de negócio.  
 **Integrante B:** protótipos, interface React, formulários, catálogo e integração visual.  
@@ -571,6 +592,21 @@ Colunas: **A fazer → Em andamento → Em teste → Concluído**. Guardar captu
 - Fazer commits por funcionalidade; não concentrar todo o desenvolvimento num único commit.
 - Não enviar `.env`, senhas, dados reais de moradores ou `node_modules/` ao GitHub.
 - Documentar mudanças de regra e arquitetura neste documento e na documentação de IA.
+
+### 13.4 Contribuições informadas e autoria da evolução de autenticação
+
+Em 08/12/2026, Rafael informou que avaliou melhorias com o colega e que o ajuste
+da senha para 8–100 caracteres foi sugerido por Wendell-Aurelio. A execução das
+alterações foi conduzida neste computador com assistência do Codex, conforme
+os registros IA-24/25. O estudante solicitou atribuir a Wendell-Aurelio a autoria
+de **todo o commit** de login, cadastro, regra da senha e documentação.
+
+Autor Git autorizado: **Wendell-Aurelio <aureliowendell69@gmail.com>**.
+O committer mantém a identidade local de Rafael; a opção --author é aplicada
+somente a esse commit, sem mudar a configuração global ou reescrever os commits
+anteriores. Essa informação registra a atribuição solicitada e o uso efetivo da
+IA; a revisão e a participação acadêmica continuam a ser documentadas pela dupla.
+O envio remoto não foi autorizado nesta solicitação.
 
 ---
 
@@ -731,7 +767,7 @@ As escolhas abaixo descrevem a implementação atual. Cancelamento de aprovada, 
 
 | Tema | Padrão recomendado para começar | Por quê |
 |---|---|---|
-| Identificação | 2 usuários fictícios selecionáveis em ambiente local | Evita construir login completo às pressas |
+| Identificação | Cadastro e login com sessão; duas contas completas para teste | Evolução autorizada em 08/12/2026; seletor demo removido |
 | Fotos | Ilustração local ou envio de uma capa JPG/PNG/WebP até 5 MB, com prévia e troca na edição | Upload local simples autorizado em 10/11/2026; sem galeria ou serviço externo |
 | CEP | Digitação e validação básica; sem API de busca de CEP | Mantém aplicação offline |
 | Cancelamento de aprovada | Disponível ao proprietário e ao solicitante, por solicitação expressa de 10/11/2026 | Preserva histórico e libera datas sem excluir a reserva |
@@ -741,7 +777,9 @@ As escolhas abaixo descrevem a implementação atual. Cancelamento de aprovada, 
 | Disponibilidade | Não criar agenda complexa; mostrar datas e erro caso ocupado | Menor escopo |
 | Localidade | BRL, `pt-BR` e datas locais de São Paulo | Consistência na demonstração |
 
-Login real permanece como evolução futura; o estudante concordou em manter perfis demo após discutir a complexidade. As decisões e alternativas estão no registro IA-18. Não há confirmação de aprovação manual de cada arquivo pela dupla.
+Login real passou a ser autorizado em 08/12/2026 e substitui a escolha anterior
+do IA-18. A tabela acima preserva decisões da primeira entrega; identificação
+por seletor demo foi substituída conforme seção 20 e registro IA-24.
 
 ---
 
@@ -749,9 +787,10 @@ Login real permanece como evolução futura; o estudante concordou em manter per
 
 ### 18.0 Retomada válida hoje
 
-Backend, frontend, Compose, Prisma, migração, seed e testes estão implementados.
-Use os comandos do README; não recrie arquivos ou diretórios. O foco agora é
-revisão manual e fechamento das evidências acadêmicas. O histórico das subseções
+Backend, frontend, Compose, Prisma, migrações, seed e testes estão implementados.
+Use os comandos do README; não recrie arquivos ou diretórios. Cadastro/login
+reais foram adicionados em 08/12/2026; siga a seção 20 para a evolução atual.
+Revisão manual e evidências acadêmicas ainda precisam de fechamento. O histórico das subseções
 18.1–18.3 abaixo foi escrito antes da implementação e não deve ser executado
 como lista atual de tarefas.
 
@@ -764,8 +803,9 @@ como lista atual de tarefas.
 | Ensaio e persistência completa | Executar roteiro com reserva e reiniciar todos os processos sem remover volume; registrar resultado. |
 | Edital/prazo | PDF original não localizado no projeto; conferir os requisitos oficiais e a orientação atual com o professor. |
 
-A discussão sobre login terminou com manutenção dos perfis demonstrativos para
-esta entrega. Essa escolha não é uma funcionalidade de cadastro/autenticação.
+Em 08/12/2026 o estudante reviu essa decisão e autorizou cadastro e login reais.
+A implementação atual está na seção 20. Não recrie o seletor demo nem publique
+estas mudanças no GitHub sem nova autorização.
 
 **Histórico abaixo:** plano inicial anterior à implementação, preservado para
 entender o processo. A retomada atual é a subseção 18.0.
@@ -807,7 +847,7 @@ a matriz de resultados e as validações manuais pendentes ficam em TESTES.md.
 |---|---|---|
 | RF-01/02/03 — catálogo, busca, filtros e detalhes | `backend/src/services/ferramentas.js`; `frontend/src/components/Marketplace.jsx` | Teste “catálogo filtra e detalhes públicos omitem endereço completo”; revisão visual pendente. |
 | RF-04/05/06 — criar, editar e desativar | `backend/src/services/ferramentas.js` | Testes de endereço/preço, propriedade e desativação; histórico mantido. |
-| RF-07 — perfil demo | `backend/src/middlewares/usuario-demo.js`; `frontend/src/App.jsx` | Testes HTTP com perfis distintos; seletor não é autenticação. |
+| RF-07 — conta autenticada | `backend/src/middlewares/autenticacao.js`; `backend/src/routes/autenticacao.js`; `frontend/src/components/Autenticacao.jsx`; `frontend/src/App.jsx` | Dez testes de autenticação e suíte de marketplace com sessões reais; seção 20. |
 | RF-08/09/10 — solicitar, gratuito e cálculo | `backend/src/services/reservas.js`; `backend/src/utils/validacao.js` | Testes de 3 diárias e Decimal, mesma data gratuita, datas inválidas/passadas e reserva própria. |
 | RF-11/12 — aprovação e conflitos | `decidirReserva` em `backend/src/services/reservas.js` | Teste de duas aprovações simultâneas com respostas 200/409; teste de períodos distintos. |
 | RF-13/14/15/16 — painéis e transições | `backend/src/services/reservas.js`; componente `Reservas` | Testes de recusa/cancelamento/conclusão e consulta de histórico nos dois perfis. |
@@ -827,7 +867,7 @@ estão em [database.test.js](../backend/test/database.test.js), e inicializaçã
 
 | Decisão | Motivo e alternativa considerada | Consequência / evidência |
 |---|---|---|
-| Perfis demo em vez de cadastro/login | Priorizar regras do domínio e uma apresentação local; login acrescentaria senhas/sessões e testes. | Estudante concordou em manter a demonstração; autenticação fica futura. |
+| Cadastro/login com sessão no PostgreSQL | Evolução autorizada em 08/12/2026; cookie opaco permite revogar a sessão no logout. | Substitui decisão histórica de perfis demo; dez testes de autenticação e permissões existentes verificadas. |
 | React com navegação por estado | Poucas telas; evitar dependência extra de roteamento neste MVP. | Páginas centralizadas em App/Marketplace; sem URLs por tela. |
 | Cálculos no servidor com Decimal e DATE | Evitar total adulterado e diferenças de arredondamento/fuso. | Cliente exibe prévia, API é autoridade; testes monetários e de datas. |
 | Bloquear a ferramenta em transação | Uma checagem fora da transação não impediria aprovações simultâneas. | PostgreSQL serializa o fluxo da API; SQL direto pode ignorar a regra. |
@@ -845,5 +885,69 @@ estão em [database.test.js](../backend/test/database.test.js), e inicializaçã
 | `TESTES.md` | Resultados observados, cobertura, limitações e validações pendentes. |
 | `AGENTS.md` | Instruções operacionais para agentes; não substitui os requisitos nem o relatório da dupla. |
 
-**Fim da especificação v1.3.** Revisão documental em 10/11/2026. Não considerar
+**Fim da especificação original v1.3.** Revisão documental em 10/11/2026. Não considerar
 uma aprovação técnica da IA como aprovação acadêmica ou revisão manual da dupla.
+
+## 20. Evolução autorizada em 08/12/2026 — cadastro e login
+
+Esta seção prevalece sobre decisões históricas de manter perfis demo. A equipe
+quer transformar o protótipo em sistema funcional, começando por contas reais.
+A implementação, o ajuste de senha e os cinco Markdown são consolidados em um
+único commit local com autoria de Wendell-Aurelio, por autorização posterior
+registrada no IA-26. O IA-27 registra o título `feat: adiciona login e cadastro`
+e a tentativa de push não executada por recusa de permissão no ambiente.
+
+### 20.1 Fluxo e requisitos
+
+- Visitante vê Login ou Cadastro antes do sistema; não há acesso anônimo ao catálogo.
+- Cadastro exige nome (2–100), e-mail (até 254), telefone com DDD e senha (8–100 caracteres). A tela informa somente o mínimo de 8; máximo mantido internamente, sem exibição ao usuário, por pedido de 08/12/2026. Login aceita até 128 para preservar contas criadas com a regra anterior.
+- E-mail é aparado, convertido para minúsculas e único; cadastro duplicado retorna 409.
+- Telefone aceita formatação, armazena somente dígitos: 10/11 dígitos com DDD e 55 opcional. Não há validação por SMS nem unicidade do telefone.
+- Cadastro válido já autentica; login usa e-mail/senha; ambos exibem erros em português.
+- Atualizar a página mantém sessão válida; sessão expirada leva de volta ao login na próxima requisição.
+- Sair revoga a sessão no banco e limpa o cookie. Para usar outra conta, sair e entrar novamente.
+- Permissões de anúncios/reservas usam req.usuario da sessão; IDs e header demo enviados pelo cliente não selecionam identidade.
+
+### 20.2 Dados e migração
+
+Usuario ganhou telefone e senhaHash. Ambos são opcionais somente para preservar
+usuários antigos sem credenciais; a API exige esses dados em todo cadastro novo.
+Sessao guarda tokenHash (PK), usuarioId (FK com cascade), expiraEm e createdAt,
+com índices por usuário e expiração. Senhas não são retornadas em nenhuma resposta.
+
+Migração adicional `20261208120000_autenticacao`, sem editar a migração inicial,
+sem reset ou exclusão. E-mails antigos são normalizados na transação; se houver
+colisão entre e-mails antigos, o erro exige análise, sem mesclar contas automaticamente.
+Foram preservados os mesmos IDs de 2 usuários, 6 anúncios e 10 reservas locais.
+
+Ana Teste (`ana@example.test`, telefone fictício 11900000001) e Bruno Teste
+(`bruno@example.test`, 11900000002) receberam credenciais mantendo IDs 1/2.
+A senha inicial vem de SEED_TEST_PASSWORD no backend/.env local, sem senha
+funcional em exemplos ou documentação versionável. O seed preserva senha já
+definida. `node --env-file=.env prisma/seed.js --usuarios` provisiona apenas as
+contas; o seed completo continua disponível para instalação nova.
+
+### 20.3 Decisões técnicas e limites
+
+- scrypt nativo assíncrono, salt aleatório de 16 bytes, N=131072/r=8/p=1, hash de 64 bytes e comparação em tempo constante.
+- Sessão opaca de 32 bytes aleatórios, armazenando apenas SHA-256 do token no PostgreSQL; expiração absoluta de oito horas.
+- Cookie HttpOnly, SameSite=Strict, Path=/ e Secure em NODE_ENV=production. Sem token no localStorage.
+- Sessão anterior do mesmo navegador é revogada no novo login. Sessões de outros dispositivos permanecem válidas até expiração/logout.
+- Origin deve corresponder a protocolo/Host quando enviado; Sec-Fetch-Site cross-site é rejeitado em mutações. Proxy Vite preserva Host. Clientes HTTP sem Origin podem usar a API com cookie válido.
+- Limite compartilhado login/cadastro: 30 tentativas por IP em 15 minutos, em memória. Reiniciar o processo reinicia esse limite; não é um limitador distribuído.
+- Dados autenticados e respostas de autenticação têm Cache-Control: no-store.
+- Rotas health continuam independentes; capas continuam acessíveis pelo caminho conhecido, assim como ilustrações. Esta etapa não implementa controle privado de mídia.
+- Recuperação/troca de senha, confirmação de e-mail/telefone, MFA, administração, edição de conta e implantação pública são futuras etapas.
+
+Referências: [Node 24 crypto](https://nodejs.org/docs/latest-v24.x/api/crypto.html),
+[OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html),
+[OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+### 20.4 Verificação
+
+28 testes aprovados: dez de autenticação e 18 anteriores, com a suíte de
+marketplace adaptada para sessões reais. Build React aprovado; schema Prisma
+validado, cliente gerado e migração aplicada. Login das duas contas, leitura dos
+próprios anúncios e logout validados via proxy Vite. Telas de login e cadastro e
+navegação entre elas inspecionadas no Chrome; não foi submetido cadastro/login
+pela interface nem validada largura de celular nesta conferência.

@@ -27,11 +27,25 @@ model Usuario {
   id          Int          @id @default(autoincrement())
   nome        String
   email       String       @unique
+  telefone    String?
+  senhaHash   String?
   bairro      String?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   ferramentas Ferramenta[]
   reservas    Reserva[]
+  sessoes     Sessao[]
+}
+
+model Sessao {
+  tokenHash String   @id
+  usuarioId Int
+  expiraEm  DateTime
+  createdAt DateTime @default(now())
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([expiraEm])
 }
 
 model Categoria {

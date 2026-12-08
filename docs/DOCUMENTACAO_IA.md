@@ -2,10 +2,10 @@
 
 **Projeto:** FerramentaCompartilhada  
 **Disciplina:** Laboratório de Programação — Ciência da Computação / UNIFACVEST    
-**Versão deste registro:** 1.1 — histórico de implementação e auditoria documental  
-**Atualizado em:** 10/11/2026  
+**Versão deste registro:** 1.2 — autenticação, limites de senha e autoria do commit  
+**Atualizado em:** 08/12/2026  
 **Período documentado:** concepção, ambiente, implementação do MVP, melhorias solicitadas e revisão da documentação  
-**Status atual:** MVP local implementado e testado na API, com primeira publicação no GitHub confirmada no IA-22; revisão visual das novas telas, ensaio e Kanban pendentes. Os registros iniciais abaixo preservam o histórico anterior à implementação.
+**Status atual:** cadastro/login/sessão/logout reais implementados localmente no IA-24, substituindo perfis demo; senha de cadastro ajustada para 8–100 caracteres no IA-25; 28 testes aprovados e build concluído. Telas de entrada inspecionadas no Chrome. IA-26 registra a autoria de Wendell-Aurelio; IA-27 registra a revisão do título para `feat: adiciona login e cadastro` e o push solicitado, mas não executado por recusa de permissão no ambiente. GitHub permanece na versão anterior. Os registros iniciais preservam o histórico anterior.
 
 > **LEIA PRIMEIRO — IMPORTANTE PARA OUTRAS IAs.** Este arquivo documenta como a IA foi usada: prompts, propostas, refinamentos, decisões e evidências. Não substitui a [documentação-mestre](DOCUMENTACAO_MESTRE.md). Todos os Markdown foram reunidos em docs por solicitação do estudante; referências à raiz em registros anteriores descrevem os caminhos usados na época. As seções iniciais e os Apêndices A–C são históricos; os registros IA-09 em diante relatam a implementação inspecionada/executada. O edital original em PDF é citado no histórico, mas não foi localizado nesta pasta. Não afirmar que ele foi conferido diretamente nesta revisão. Nunca confundir uma sugestão com uma ação executada ou um teste técnico com aprovação manual da dupla.
 
@@ -61,6 +61,15 @@ A tabela facilita localizar problema, iteração e decisão no formato do trabal
 | Cancelar reserva aceita nos dois perfis | IA-16 | Regra conservadora anterior substituída a pedido do estudante | Cancelamento libera datas e preserva histórico; testes aprovados. |
 | Outra categoria e capa própria | IA-17 | Teste antigo tinha filtro não exclusivo; isolamento corrigido | Multipart/local, uma capa, categoria reutilizada; 18 testes aprovados. |
 | Manter demo e conferir documentação | IA-18 | Textos de planejamento estavam misturados ao estado atual | História sinalizada, retomada atual e requisito → código → teste organizados. |
+| Centralizar documentação | IA-19 | Markdown próprios reunidos em docs; referências ajustadas | Mantida a função de cada documento, sem duplicação. |
+| Simplificar a apresentação da interface | IA-20 | Removido o indicador técnico de conexão, preservando mensagens de erro | Build aprovado; nenhuma mudança de regra de negócio. |
+| Entender/testar interrupções | IA-21 | Expectativa de proxy e coleta de IDs corrigidas durante o procedimento | API/banco restaurados; dados preservados. |
+| Publicar a primeira entrega | IA-22 | Git local/remoto inspecionados e conteúdo revisado antes do envio | Primeira publicação confirmada, sem histórico retroativo. |
+| Remover roteiro de apresentação | IA-23 | Exclusão do documento e ajuste de referências | Mudança documental no histórico existente. |
+| Evoluir para contas reais | IA-24 | Sessões persistentes substituem a identidade demo; migração preserva dados | Login/cadastro/logout implementados; 27 testes e build aprovados nessa etapa. |
+| Simplificar a regra da senha | IA-25 | Ajuste para 8–100 caracteres; tela informa somente mínimo de 8 | 28 testes e build aprovados, incluindo fronteiras e mensagem sem máximo. |
+| Consolidar autoria e documentação | IA-26 | Equipe pediu todo o commit com autoria de Wendell-Aurelio | Autor definido por --author, committer local preservado; prompts literais e documentos atualizados, sem push. |
+| Ajustar título do commit | IA-27 | Título solicitado após tentativa de push não executada | Revisar somente commit local, preservando autoria; título `feat: adiciona login e cadastro`. |
 
 ---
 
@@ -1134,3 +1143,160 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
   removido `docs/ROTEIRO_APRESENTACAO.md`.
 - **Publicação:** remoção preparada para commit e push expressamente autorizados
   pelo pedido; confirmação do remoto será feita antes de encerrar a tarefa.
+
+### Registro IA-24 — Contas reais, cadastro, login, sessão e logout
+
+- **Data:** 2026-12-08.
+- **Prompt exato enviado pelo estudante:**
+  > só que precisamo fazer melhorias nesse projeto, junto com meu colega avaliamos e pensamos em algumas melhorias que podem ser feitas, mas a principal e transformar esse projeto academico em um sistema funcional, vamos comecar adicionando um sistema de login, com telas de login e cadastro, retirando os perfis de demonstracao, claro ja deixe pré criado dois usuarios para testes, pode ser os mesmos mas crie para eles tudo que o sistema pede, para realizar cadastros iremos pedir as seguintes informacoes, nome, email, senha, telefone, coisas simples apenas para deixarmos funcional, os perfis de demonstracao, pode criar dados ficticios para eles, nao altere nada no github ainda ok, como acha que podemos elaborar isso da melhor forma possivel, lembrando que precisamos de uma tela de cadastro e uma tela de login, antes de acessar o sistema
+- **Decisão autorizada:** evoluir o escopo anterior para contas reais, mantendo
+  stack e regras de anúncios/reservas; preservar dados e não fazer commit/push.
+- **Plano comunicado:** sessões persistidas no PostgreSQL, cookie protegido,
+  telas anteriores ao catálogo, cadastro com os quatro campos pedidos e Sair.
+- **Implementação:** rotas `/api/auth/cadastro`, `/login`, `/eu`, `/logout`;
+  nome, e-mail normalizado e único, telefone com DDD sem máscara e senha de
+  15–128 caracteres. Cadastro autentica automaticamente. Senhas com scrypt
+  assíncrono N=131072/r=8/p=1, salt aleatório, comparação em tempo constante;
+  token aleatório de 32 bytes, hash SHA-256 no banco e expiração fixa de oito horas.
+- **Sessão:** cookie HttpOnly/SameSite=Strict/Path=/, Secure em produção;
+  login substitui sessão anterior do navegador, logout revoga e limpa cookie.
+  Sem localStorage, JWT ou dependência adicional. O backend usa req.usuario da
+  sessão; header demo e rota de listagem de perfis foram removidos. Catálogo,
+  categorias e operações do marketplace exigem autenticação. Rotas health e
+  arquivos de capas não passaram a exigir login nesta alteração.
+- **Proteções:** verificação de Origin contra protocolo/Host em mutações e
+  rejeição de Sec-Fetch-Site cross-site; 30 tentativas de login/cadastro por IP
+  em 15 minutos, em memória; limites de payload e respostas no-store. Essas
+  medidas não equivalem a preparação completa para hospedagem pública.
+- **Banco:** migração adicional `20261208120000_autenticacao`, sem editar a
+  inicial nem usar reset. Campos telefone/senhaHash permitem nulo apenas para
+  transição de contas legadas; API exige ambos para novos cadastros. Contas
+  legadas sem senha não podem entrar nem ser reivindicadas via novo cadastro.
+- **Contas de teste:** Ana/Bruno preservaram IDs 1/2; nomes Ana Teste e Bruno
+  Teste, e-mails existentes e telefones fictícios. Senha inicial configurada
+  exclusivamente em SEED_TEST_PASSWORD no backend/.env ignorado. Exemplo
+  versionável mantém campo vazio. Seed preserva senhas já configuradas e tem
+  modo `--usuarios` para não recriar anúncios ao atualizar contas existentes.
+- **Preservação observada:** mesmos IDs de 2 usuários, 6 anúncios e 10 reservas
+  antes/depois da migração, seed de usuários e testes; nenhuma remoção de volume.
+- **Arquivos:** schema e nova migração, `lib/senhas.js`, middleware e rotas de
+  autenticação, app/rotas/controllers do marketplace, seed e `.env.example`;
+  novo `test/autenticacao.test.js` e adaptação de `marketplace.test.js`;
+  `components/Autenticacao.jsx`, App, cliente HTTP, Marketplace e estilos;
+  cinco documentos de docs atualizados. Middleware usuario-demo.js removido.
+  backend/.env local recebeu configuração de senha, sem versionamento.
+- **Refinamentos:** adicionada proteção contra respostas antigas restaurarem
+  uma conta após logout; cliente deixou de enviar IDs como identificação.
+  Não houve instalação de dependências nem mudança nas regras de reservas.
+- **Verificações:** schema válido, cliente Prisma gerado, migração aplicada;
+  27 testes aprovados (nove novos e 18 existentes), zero falhas; build aprovado.
+  Login das duas contas, consulta dos próprios anúncios e logout com rejeição
+  do cookie antigo passaram via proxy Vite em 5174, API própria em 3001.
+  Os testes usam dados descartáveis identificados por UUID e limpam só os seus.
+- **Ambiente/limites:** consulta Docker inicial no sandbox não localizou o
+  executável do perfil; consulta autorizada confirmou banco saudável. Uma
+  leitura usou caminho backend duplicado e foi repetida na raiz; não alterou
+  arquivos. Host dedicado de navegador indisponível; fallback para a skill
+  computer-use permitiu inspecionar visualmente Login/Cadastro e alternar
+  as telas no Chrome em 5173. Uma ação foi bloqueada por interação do usuário;
+  estado atualizado antes de prosseguir. Não foram submetidas credenciais ou
+  cadastro pela UI. Responsividade em celular e fluxo visual completo pendentes.
+  Aviso pg já conhecido permaneceu, sem falha de teste.
+- **Referências consultadas:** documentação crypto do Node e recomendações
+  OWASP de armazenamento de senhas e sessões, listadas na seção 20 da mestre.
+- **Resultado:** autenticação real funcional localmente; recuperação de senha,
+  confirmação de contato, edição de conta e implantação pública ficam futuras.
+- **Commit Git correspondente:** nenhum. Sem commit, push ou alteração remota.
+- **Encerramento:** processos próprios 3001/5174 encerrados e sem resposta;
+  frontend original 5173 e health/db 3000 mantiveram HTTP 200. Consulta anônima
+  auth/eu via frontend retornou 401. Sem alteração dos processos do estudante.
+
+### Registro IA-25 — Limites da senha de cadastro e texto simplificado
+
+- **Data:** 2026-12-08.
+- **Prompt exato enviado pelo estudante:**
+  > tenho pedido de algumas alteracoes, no cadastro permita criar senha com no minimo 8 digitos com limite de 100, mas nao mostre no cadastro que existe um limite, apenas mantenha a limitacao, so mostre para o usuario minimo de 8 digitos
+- **Alteração autorizada:** cadastro aceita senhas de 8 a 100 caracteres;
+  interface mostra somente “Mínimo de 8 caracteres.”, sem divulgar o máximo.
+  Não foi adicionada exigência de senha exclusivamente numérica.
+- **Implementação:** minLength 8 e maxLength 100 no cadastro, validação
+  correspondente na API e mensagem genérica para excesso de comprimento.
+  Seed de contas de teste segue os mesmos limites. Login mantém aceitação de
+  até 128 caracteres para preservar contas criadas com a regra anterior.
+- **Arquivos:** rotas de autenticação, componente Autenticacao, seed,
+  .env.example, teste de autenticação e documentação atualizada.
+- **Verificação:** 28 testes aprovados e build React aprovado. Regressão
+  confirma cadastro/login com 8 e 100 caracteres, rejeição com 7 e 101 e
+  ausência do limite máximo na mensagem. Aviso pg já conhecido permaneceu.
+  Não foi repetida inspeção visual para esta alteração pontual de formulário.
+- **Resultado:** comportamento solicitado implementado, sem alteração de
+  senhas existentes, banco ou dependências. Sem commit, push ou alteração no GitHub.
+
+### Registro IA-26 — Autoria de Wendell-Aurelio e consolidação documental
+
+- **Data:** 2026-12-08.
+- **Primeiro prompt exato sobre a contribuição e autoria:**
+  > perfeito, essa alteracao foi sugerida pelo meu colega, antes de mandamos para o github preciso que ele fique como autor desse comit, como podemos fazer? oque precisa? ja adicionei ele como colaborador no repositorio, ele nao possue ferramente necessaria para a criacao das modificacoes por isso estou fazendo por ele a modificacao por ele sugerida
+- **Prompt exato de autorização e definição do escopo:**
+  > tudo com autoria dele, e tambem atualize os arquivos .MD e mande junto no commit, atualize os arquivos conforme as regras e funcao de cada arquivo, tambem atualize na lista de prompts utilizados, vou te passar os dados dele
+  >
+  > Wendell-Aurelio
+  > aureliowendell69@gmail.com
+- **Decisão da equipe:** reunir todas as alterações pendentes de login,
+  cadastro, autenticação, limite da senha, testes e documentação em um único
+  commit com autor Wendell-Aurelio <aureliowendell69@gmail.com>. Esse pedido
+  autoriza o commit local; o pedido anterior de não alterar o GitHub continua
+  sendo respeitado, sem push nesta etapa.
+- **Contribuição informada:** Rafael relatou que a mudança da senha veio da
+  sugestão de Wendell-Aurelio. A execução foi assistida pelo Codex no computador
+  de Rafael. A autoria Git de toda a revisão é a atribuição expressamente
+  solicitada pela equipe; não foi inventada execução independente pelo colega.
+- **Autoria técnica:** --author aplicado somente ao novo commit; committer
+  permanece Rafael conforme configuração local existente. Sem troca da
+  configuração global, coautor adicional ou alteração do histórico anterior.
+- **Função dos documentos revisados:** AGENTS registra a autorização atual e
+  os limites operacionais; README orienta execução e estado da revisão local;
+  mestre mantém requisitos, arquitetura e contribuições informadas; TESTES
+  conserva evidências e limites de validação; este arquivo conserva prompts
+  literais, decisões e processo. Índice 1.3 ampliado até IA-26.
+- **Revisões pontuais:** README esclarece que o catálogo exige sessão e que a
+  primeira tela é login/cadastro. Referências atuais à proibição de commit
+  foram atualizadas para a autorização local; registros históricos IA-24/25
+  foram preservados como ocorreram, sem reescrever prompts ou resultados.
+- **Validação funcional existente:** última execução no IA-25 aprovou 28 testes
+  e build React. Nesta etapa documental não houve nova mudança de código nem
+  necessidade de repetir a suíte funcional.
+- **Escopo do commit:** código, teste, migração e cinco Markdown relacionados
+  à evolução de autenticação. .env, credenciais locais, banco, uploads,
+  node_modules e arquivos gerados permanecem fora do versionamento.
+- **Revisão de preparação:** links locais dos cinco Markdown aprovados; diff
+  de código sem erros de whitespace; quebras Markdown intencionais preservadas.
+  Revisados os 23 caminhos alterados/novos sem padrões de credenciais locais
+  detectados, com .env, uploads e gerados confirmados no gitignore.
+  Python não estava disponível no PATH; a checagem foi executada com Node.
+- **Commit correspondente:** este registro integra o próprio commit
+  `feat: implementa autenticacao com login e cadastro`; o hash e os metadados
+  serão conferidos pelo Git após a criação, sem inserir hash circular no arquivo.
+
+### Registro IA-27 — Título do commit e tentativa de envio não executada
+
+- **Data:** 2026-12-08.
+- **Contexto observado:** o commit local inicial foi criado como `1426f14`, com
+  autor Wendell-Aurelio e título `feat: implementa autenticacao com login e cadastro`.
+- **Prompt exato autorizando o envio após esclarecimento de que era local:**
+  > realize entao
+- **Resultado dessa tentativa:** a ferramenta retornou `rejected by user`
+  antes de executar `git push origin main`. O envio não ocorreu e nenhuma
+  alternativa foi usada para contornar a recusa.
+- **Prompt exato pedindo o título:**
+  > esqueci de te dzer, no titulo do commit coloque a alteracao, login e cadastro
+- **Ajuste solicitado:** título `feat: adiciona login e cadastro`, mantendo o
+  autor Wendell-Aurelio e o conteúdo funcional. Revisão feita por amend no
+  commit ainda local; o hash muda ao alterar o título. Referências atuais à
+  autorização de push foram corrigidas para refletir o pedido e a recusa reais.
+- **Arquivos/documentação:** AGENTS, README, mestre e este registro atualizam
+  metadados e situação do envio; TESTES mantém os resultados já verificados.
+  Não houve alteração de código, dependências ou banco nem repetição de testes
+  funcionais para esta revisão de título e documentação.
+- **Limite desta etapa:** sem nova tentativa de push. Autor e título serão
+  conferidos pelo Git após a alteração local.

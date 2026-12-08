@@ -12,7 +12,7 @@ function useDados(path, usuarioId, revisao) {
   useEffect(() => {
     const controller = new AbortController();
     setEstado({ dados: null, erro: '', carregando: true });
-    api(path, { usuarioId, signal: controller.signal }).then((dados) => {
+    api(path, { signal: controller.signal }).then((dados) => {
       if (!controller.signal.aborted) setEstado({ dados, erro: '', carregando: false });
     }).catch((e) => {
       if (!controller.signal.aborted) setEstado({ dados: null, erro: e.message, carregando: false });
@@ -59,7 +59,7 @@ export function Catalogo({ categorias, revisao, abrir }) {
   </section>;
 }
 
-export function FormularioFerramenta({ categorias, usuarioId, item, salvo }) {
+export function FormularioFerramenta({ categorias, item, salvo }) {
   const [modalidade, setModalidade] = useState(item?.modalidade || 'ALUGUEL');
   const [categoriaId, setCategoriaId] = useState(String(item?.categoriaId || ''));
   const [modoCapa, setModoCapa] = useState(item?.imagemUrl?.startsWith('/uploads/') ? 'arquivo' : 'ilustracao');
@@ -77,7 +77,7 @@ export function FormularioFerramenta({ categorias, usuarioId, item, salvo }) {
   const previa = modoCapa === 'ilustracao' ? ilustracao : previaArquivo || (item?.imagemUrl?.startsWith('/uploads/') ? item.imagemUrl : '');
   const campo = (nome, titulo, props = {}) => <label>{titulo}<input name={nome} defaultValue={item?.[nome] || ''} required {...props} /></label>;
   return <section><h2>{item ? 'Editar anúncio' : 'Anunciar ferramenta'}</h2>
-    <p>Use somente dados fictícios nesta demonstração. O catálogo mostra bairro e cidade.</p>
+    <p>Informe o local de retirada. O catálogo mostra apenas bairro e cidade.</p>
     <form className="form-grid" onSubmit={async (e) => {
       e.preventDefault(); setErro(''); setOcupado(true);
       try {
@@ -88,7 +88,7 @@ export function FormularioFerramenta({ categorias, usuarioId, item, salvo }) {
           if (arquivo) body.append('capa', arquivo);
           body.set('imagemUrl', item?.imagemUrl || '');
         } else body.set('imagemUrl', ilustracao);
-        await api(item ? `/ferramentas/${item.id}` : '/ferramentas', { usuarioId, method: item ? 'PUT' : 'POST', body });
+        await api(item ? `/ferramentas/${item.id}` : '/ferramentas', { method: item ? 'PUT' : 'POST', body });
         salvo(item ? 'Anúncio atualizado.' : 'Ferramenta anunciada.');
       } catch (e) { setErro(e.message); } finally { setOcupado(false); }
     }}>
@@ -135,7 +135,7 @@ export function Detalhes({ id, usuarioId, revisao, atualizado }) {
       {Number(usuarioId) === item.proprietario.id ? <p>Esta ferramenta é sua. Gerencie-a em Meus anúncios.</p> : <form className="booking" onSubmit={async (e) => {
         e.preventDefault(); setErro(''); setOcupado(true);
         try {
-          await api('/reservas', { usuarioId, method: 'POST', body: { ferramentaId: id, dataRetirada: inicio, dataDevolucao: fim } });
+          await api('/reservas', { method: 'POST', body: { ferramentaId: id, dataRetirada: inicio, dataDevolucao: fim } });
           atualizado('Solicitação enviada. Aguarde a aprovação do proprietário.', 'reservas');
         } catch (e) { setErro(e.message); } finally { setOcupado(false); }
       }}>
@@ -161,7 +161,7 @@ export function MeusAnuncios({ usuarioId, revisao, editar, atualizado }) {
       <div className="actions"><button className="secondary" onClick={() => editar(item)}>Editar</button>
         {item.ativa && <button disabled={ocupado} onClick={async () => {
           setOcupado(true); setErro('');
-          try { await api(`/ferramentas/${item.id}/desativar`, { usuarioId, method: 'PATCH' }); atualizado('Anúncio desativado. Histórico preservado.'); }
+          try { await api(`/ferramentas/${item.id}/desativar`, { method: 'PATCH' }); atualizado('Anúncio desativado. Histórico preservado.'); }
           catch (e) { setErro(e.message); } finally { setOcupado(false); }
         }}>Desativar</button>}</div>
     </article>)}</div>
@@ -175,7 +175,7 @@ export function Reservas({ recebidas, usuarioId, revisao, atualizado }) {
   const [ocupado, setOcupado] = useState(false);
   async function agir(id, acao) {
     setOcupado(true); setErro('');
-    try { await api(`/reservas/${id}/${acao}`, { usuarioId, method: 'PATCH' }); atualizado(acao === 'cancelar' ? 'Reserva cancelada. O período foi liberado.' : 'Reserva atualizada.'); }
+    try { await api(`/reservas/${id}/${acao}`, { method: 'PATCH' }); atualizado(acao === 'cancelar' ? 'Reserva cancelada. O período foi liberado.' : 'Reserva atualizada.'); }
     catch (e) { setErro(e.message); } finally { setOcupado(false); }
   }
   return <section><h2>{recebidas ? 'Solicitações recebidas' : 'Minhas reservas'}</h2><Estado {...estado} /><Aviso erro={erro} />

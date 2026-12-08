@@ -4,7 +4,6 @@ import * as reservas from '../services/reservas.js';
 import { idValido } from '../utils/validacao.js';
 
 export const categorias = async (_req, res) => res.json(await getPrisma().categoria.findMany({ orderBy: { nome: 'asc' } }));
-export const usuariosDemo = async (_req, res) => res.json(await getPrisma().usuario.findMany({ select: { id: true, nome: true }, orderBy: { id: 'asc' } }));
 export const listar = async (req, res) => res.json(await ferramentas.listarFerramentas(req.query));
 export const minhas = async (req, res) => res.json(await ferramentas.minhasFerramentas(req.usuario.id));
 export const detalhes = async (req, res) => res.json(await ferramentas.detalharFerramenta(idValido(req.params.id)));

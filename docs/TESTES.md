@@ -1,4 +1,58 @@
-# Verificação do MVP — 10/11/2026
+# Verificação atual — 08/12/2026
+
+- `backend`: `npm.cmd test` → **28 testes aprovados, zero falhas**.
+- `frontend`: `npm.cmd run build` → aprovado.
+- Prisma: schema válido, cliente 7.10.1 gerado e migração adicional de autenticação aplicada.
+- Mesmos IDs de 2 usuários, 6 anúncios e 10 reservas antes/depois da migração,
+  provisionamento e testes; nenhum volume ou registro existente removido.
+- Ana e Bruno autenticaram pelo proxy Vite; seus anúncios respeitam a conta
+  da sessão e o cookie revogado no logout deixa de acessar o catálogo.
+- Dez testes de autenticação em `backend/test/autenticacao.test.js`; testes anteriores
+  do marketplace passaram a cadastrar contas e usar cookies reais.
+- Aviso conhecido do driver pg permaneceu, sem falha dos testes.
+- Telas de login/cadastro e alternância entre elas inspecionadas visualmente no
+  Chrome na porta 5173 via skill computer-use. O acesso pelo host de navegador
+  dedicado estava indisponível. Sem submissão de login/cadastro pela interface;
+  esses comportamentos foram validados por HTTP. Celular permanece pendente.
+- Processos temporários em 3001/5174 encerrados e sem resposta HTTP ao final;
+  frontend original 5173 e health/db original 3000 responderam 200; consulta
+  anônima a auth/eu pelo frontend retornou 401, conforme esperado.
+
+| Autenticação | Resultado observado |
+|---|---|
+| Cadastro completo | 201, e-mail normalizado, telefone sem máscara, sessão criada |
+| Campos inválidos e senha fora de 8–100 caracteres no cadastro | 400; duplicidade de e-mail retorna 409 |
+| Fronteiras da senha | 8 e 100 caracteres permitem cadastro e login; 7 e 101 são rejeitados. Mensagem informa somente o mínimo de 8; máximo não é divulgado. |
+| Armazenamento de senha/sessão | scrypt com salt; banco guarda hash do token; respostas não expõem hash/senha |
+| Senha incorreta, e-mail ausente e conta antiga sem senha | 401 com mensagem genérica |
+| Login e rotação | Nova sessão válida; cookie anterior deixa de autenticar |
+| Header demo e acesso anônimo | Header não autentica nem troca identidade; catálogo e rotas privadas exigem sessão |
+| Cadastro/login/logout de outro site | Origin divergente e Sec-Fetch-Site cross-site retornam 403 |
+| Logout e expiração | Revogam/rejeitam cookie, com remoção da sessão correspondente |
+| Muitas tentativas | Após limite compartilhado de 30/IP/15 min, HTTP 429 com Retry-After |
+
+Revisão restante: cadastro/login/logout completos no navegador, atualização de
+página mantendo sessão, retorno visual ao login após expiração, mensagens de
+erro e layout em celular. A inspeção das duas telas não equivale à aprovação
+manual de todos os fluxos abaixo pela dupla.
+
+## Revisão para o commit local — 08/12/2026
+
+O commit reúne a implementação testada e os cinco documentos de docs, com autoria
+de Wendell-Aurelio por solicitação da equipe. Os resultados de 28 testes e build
+acima correspondem à última alteração funcional (IA-25); a etapa IA-26 revisa
+somente documentação, prompts e metadados de autoria, sem modificar o código.
+Testes funcionais não são repetidos apenas para registrar essa autoria.
+Na preparação, links locais dos cinco Markdown e consistência do diff foram
+conferidos. Os 23 caminhos alterados/novos foram revisados sem encontrar padrões
+de credenciais locais; .env, uploads, dependências e arquivos gerados são ignorados.
+As quebras de linha intencionais dos Markdown foram preservadas.
+O registro de preparação e a distinção entre autor e execução estão no IA-26.
+
+## Histórico do MVP — 10/11/2026
+
+Os resultados abaixo preservam a verificação anterior, quando havia perfis demo.
+Para o total e a autenticação atuais, usar a seção de 08/12/2026 acima.
 
 ## Resultado observado
 

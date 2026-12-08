@@ -1,12 +1,15 @@
 import express from 'express';
 import { getPrisma } from './lib/prisma.js';
 import marketplace from './routes/marketplace.js';
+import autenticacao from './routes/autenticacao.js';
+import { verificarOrigem } from './middlewares/autenticacao.js';
 import { pastaUploads } from './middlewares/capa.js';
 
 const app = express();
 
 app.disable('x-powered-by');
-app.use(express.json());
+app.use(express.json({ limit: '32kb' }));
+app.use('/api', verificarOrigem);
 app.use('/uploads', express.static(pastaUploads));
 
 app.get('/api/health', (_req, res) => {
@@ -25,6 +28,7 @@ app.get('/api/health/db', async (_req, res) => {
   }
 });
 
+app.use('/api/auth', autenticacao);
 app.use('/api', marketplace);
 
 app.use((_req, res) => {
@@ -42,6 +46,7 @@ app.use((err, _req, res, _next) => {
   }
   if (err.status && err.erro) return res.status(err.status).json({ erro: err.erro, mensagem: err.message });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ erro: 'JSON_INVALIDO', mensagem: 'Envie um JSON válido.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ erro: 'DADOS_EXCESSIVOS', mensagem: 'Os dados enviados excedem o tamanho permitido.' });
   console.error('Falha na API:', err.code || err.name);
   res.status(500).json({ erro: 'ERRO_INTERNO', mensagem: 'Não foi possível concluir a operação. Confira o servidor e o banco.' });
 });
