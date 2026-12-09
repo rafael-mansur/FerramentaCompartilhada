@@ -4,12 +4,15 @@
 ## Projeto
 FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de ferramentas.
 
-## Estado atual — 08/12/2026
+## Estado atual — 09/12/2026
+- IA-40: usuário autorizou publicar no README o e-mail e a senha da conta administrativa hospedada para avaliação do professor, como exceção específica às regras anteriores de documentação. Manter o valor somente no bloco de acesso do README; não copiar senhas de banco, chaves Supabase/proxy ou .env para os documentos. Não redefinir a conta nesta etapa.
+- Preparar nas duas branches um novo commit com título exato hospedagem, Wendell autor e Rafael coautor/committer. Commits documentais IA-39 já existem (main 73ba779, feature 1bc3e4a); preservá-los. Pedido atual prepara o envio e não autoriza executar push ou merge.
+- Teste HTTP do acesso de avaliação em 09/12/2026: login, auth/eu e logout HTTP 200. Encerrada somente a sessão criada pelo teste; nenhuma decisão administrativa ou alteração de dados executada.
 - IA-38: existem ambientes local e hospedado independentes. Site público https://ferramenta-compartilhada.vercel.app/; Vercel Ready em 7db2859 e API Render Live em b61be32, conforme última verificação. Login administrativo, sessão após reload, lista administrativa e notificações vazias observados. Upload interrompido no seletor de arquivos; não declarar envio/remoção/persistência de imagens aprovados.
 - Banco Docker local saudável, 4 usuários/6 ferramentas/11 reservas; API 3000 e frontend 5173 responderam HTTP 200. Conferência na feature/hospedagem ativa, sem testar novamente a main. Banco Supabase novo, sem importar/resetar dados locais; não presumir contagem atual da nuvem a partir do provisionamento inicial.
 - IA-39: usuário pediu atualizar os Markdown nas duas branches. Autorizado registrar um commit somente documental em feature/hospedagem e outro em main, mantendo Wendell autor/Rafael coautor e committer. Exceção limitada à documentação: não levar código de nuvem para main, fazer merge, alterar tag ou executar push. Manter documentação em docs; não criar README concorrente na raiz.
 - IA-37: API efetivamente online em https://ferramentacompartilhada-api.onrender.com; health/db respondeu status ok/banco PostgreSQL. Seis migrações aplicadas no Supabase, sem seed/importação. Runtime usa DATABASE_SSL_CA com certificado oficial Supabase Root 2021; não desabilitar validação TLS.
-- Vercel: produção acompanha feature/hospedagem. Falha inicial de schema no b61be32 foi corrigida no 7db2859: args '$API_PROXY_SECRET' e env ['API_PROXY_SECRET'], resolvidos pela plataforma; não serializar o segredo no config. Não pedir novamente credenciais/permissões já autorizadas no IA-37. Correção da senha administrativa após incidente de entrada foi orientada ao usuário e ainda não confirmada; nunca registrar os valores nos arquivos.
+- Vercel: produção acompanha feature/hospedagem. Falha inicial de schema no b61be32 foi corrigida no 7db2859: args '$API_PROXY_SECRET' e env ['API_PROXY_SECRET'], resolvidos pela plataforma; não serializar o segredo no config. Não pedir novamente credenciais/permissões já autorizadas no IA-37. Acesso administrativo de avaliação validado e documentado por pedido IA-40; nenhuma senha foi redefinida.
 - Hospedagem autorizada no IA-34. Código de nuvem exclusivamente em feature/hospedagem; conferir status/branch antes de editar. Tag backup-pre-hospedagem-2026-12-08 permanece no 3904b50f3119b306d90d694e6c559f44c228e4e3. Main mantém esse código, mas documentação avança no IA-39 por pedido explícito do usuário. Não interpretar isso como autorização de merge ou mudança funcional na main.
 - IA-35 autoriza prosseguir para implantação, incluindo registrar/publicar as adaptações já revisadas exclusivamente em feature/hospedagem, com Wendell como autor e Rafael como coautor. Conferir o resultado efetivo no Git antes de novos envios. Não usar reset/clean nem merge na main para trocar de contexto.
 - Vercel hospeda frontend com proxy autenticado para Render; Supabase fornece PostgreSQL e Storage. Serviços externos provisionados; distinguir os cenários efetivamente verificados dos testes completos ainda pendentes.
@@ -65,7 +68,7 @@ FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de fer
 4. Explique as principais alterações realizadas.
 5. Execute testes sempre que possível.
 6. Não altere os requisitos sem autorização.
-7. Não envie senhas ou arquivos .env ao GitHub.
+7. Não envie .env, chaves de infraestrutura ou senhas ao GitHub; a exceção expressa do IA-40 limita-se à credencial acadêmica do administrador hospedado no README.
 8. Não faça commits nem push sem autorização.
 9. Atualize DOCUMENTACAO_IA.md com o uso efetivo da IA.
 10. Diferencie funcionalidades planejadas das já implementadas.

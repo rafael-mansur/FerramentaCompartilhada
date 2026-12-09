@@ -3,7 +3,7 @@
 
 Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de ferramentas entre vizinhos.
 
-**Atualização: 08/12/2026.** O projeto possui uma versão local e uma versão
+**Atualização: 09/12/2026.** O projeto possui uma versão local e uma versão
 hospedada. A `main` mantém o código anterior à hospedagem, cuja base `3904b50`
 está protegida pela tag `backup-pre-hospedagem-2026-12-08`. As adaptações de nuvem
 estão exclusivamente em `feature/hospedagem`, sem merge na `main`. No IA-39,
@@ -47,11 +47,24 @@ completo e persistência após redeploy continuam pendentes em [TESTES.md](TESTE
 3. Após entrar, use catálogo, anúncios, reservas, perfil e notificações.
    Administração aparece apenas para contas com papel ADMIN.
 
-O administrador usa `admin@adm.com`, com senha particular definida para a nuvem.
-Senhas não são publicadas nos documentos. A correção da senha administrativa
-após um incidente de entrada foi orientada ao responsável, sem confirmação de
-conclusão; não há recuperação de senha por e-mail implementada.
-No plano gratuito, a API pode demorar a responder após inatividade.
+### Acesso administrativo para avaliação do professor
+
+| Campo | Versão hospedada |
+|---|---|
+| Site | [Abrir FerramentaCompartilhada](https://ferramenta-compartilhada.vercel.app/) |
+| E-mail | `admin@adm.com` |
+| Senha | `R4F43LS4R477X` |
+
+O `X` final é maiúsculo. Esta credencial foi incluída por solicitação expressa
+da equipe para avaliação acadêmica. Ela pertence à conta administrativa da
+**versão hospedada**; a senha do administrador local é independente.
+
+Para testar, entre no site com os dados acima e abra **Administração**. A conta
+pode consultar usuários e denúncias e executar advertências, suspensões e
+reativações com motivo. Use contas de teste para avaliar essas ações.
+Para testar o fluxo comum, saia e crie outra conta em **Cadastre-se**.
+Não há recuperação de senha por e-mail implementada. No plano gratuito, a API
+pode demorar a responder após inatividade.
 
 ### Iniciar a instalação local já configurada
 
@@ -567,14 +580,13 @@ de validações, modalidades, permissões, transições, endereço público e du
 aprovações concorrentes. O driver pg ainda emite um aviso de depreciação em
 transações; os testes passam e o aviso está documentado.
 
-O projeto começou como entrega acadêmica e está evoluindo para um sistema
-funcional. Login e edição de perfil já estão implementados; recuperação de senha,
-verificação de e-mail/telefone, pagamentos, chat, galeria e hospedagem permanecem
-futuras etapas. Administração, notificações, avaliações e denúncias estão
-implementados. Login/cadastro foram publicados no commit 0146f6a de Wendell-Aurelio,
-conforme IA-28. Melhorias posteriores ao login permanecem locais.
-Kanban e revisão da dupla continuam pendentes. Testes atuais: 59 aprovados;
-consulte TESTES.md.
+O projeto começou como entrega acadêmica e evoluiu para contas reais, perfil,
+administração, notificações, avaliações, denúncias e hospedagem. Recuperação de
+senha, verificação de e-mail/telefone, pagamentos, chat e galeria continuam futuros.
+Login/cadastro foram publicados em 0146f6a e a base funcional em 3904b50;
+adaptações de nuvem estão na feature/hospedagem. Última suíte completa dessa
+feature: 72 testes aprovados; após corrigir o proxy, os 10 de hospedagem passaram.
+Kanban e revisão completa da dupla continuam pendentes; consulte TESTES.md.
 
 ## Usar Meu perfil
 
@@ -689,7 +701,9 @@ npm.cmd run admin:configure
 
 O comando cria uma conta ADMIN completa com telefone fictício. Se já existir
 ADMIN com o e-mail, preserva senha/dados; se for conta comum, recusa promover.
-Não coloque senha funcional no .env.example, código ou documentos.
+Não coloque credenciais de infraestrutura ou outras senhas no .env.example,
+código ou documentos. A única exceção solicitada no IA-40 é a conta de avaliação
+acadêmica da versão hospedada, explicitamente identificada neste README.
 
 ## Notificações
 
@@ -861,7 +875,8 @@ Fazer redeploy do Render e confirmar que imagens e dados continuam disponíveis.
 Validar a separação de IPs pelo proxy e os limites de autenticação no ambiente real.
 
 Já conferidos: frontend Ready, API Live, health/db, login administrativo, sessão
-após reload, consulta administrativa e notificações vazias. Os demais cenários
+após reload, consulta administrativa e notificações vazias. No IA-40, login,
+consulta da sessão e logout HTTP foram aprovados novamente. Os demais cenários
 acima continuam na checklist; implantação publicada não significa teste completo.
 
 O deploy em banco vazio começa com o administrador, sem copiar automaticamente

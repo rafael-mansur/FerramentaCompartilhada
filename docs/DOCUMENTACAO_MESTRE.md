@@ -2,7 +2,7 @@
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
 **Versão:** 2.0 — ambientes local e hospedado
-**Atualização:** 08/12/2026  
+**Atualização:** 09/12/2026
 **Situação atual:** ambientes local e hospedado disponíveis, com bancos independentes. Site público https://ferramenta-compartilhada.vercel.app/, frontend Ready em 7db2859 e API Live em b61be32 na última verificação. Código da main e tag preservam a base 3904b50; IA-39 autoriza commits somente documentais nas duas branches, sem merge/push. Código de nuvem somente em feature/hospedagem. Login administrativo, sessão após reload e consultas básicas verificados; upload e ensaio completo ainda pendentes. TESTES.md delimita evidências.
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
@@ -1340,14 +1340,16 @@ tem 72 aprovações; os 10 testes de hospedagem passaram após corrigir o transf
 Storage continua simulado na suíte: tentativa real de selecionar foto foi
 interrompida pela ferramenta de computador; nenhum upload foi declarado aprovado.
 
-Faltam upload/remoção e persistência de imagens após redeploy, cadastro/logout e
+Faltam upload/remoção e persistência de imagens após redeploy, cadastro e
 fluxo completo na nuvem, inspeção detalhada de cookies/headers/IP e celular.
-Um incidente de entrada acrescentou um caractere à senha administrativa durante
-o provisionamento; a correção foi orientada ao responsável, ainda sem confirmação.
-Não registrar valores de credenciais nem presumir que a alteração foi realizada.
+No IA-40, a equipe autorizou registrar o acesso administrativo de avaliação no
+README; login, consulta da sessão e logout HTTP foram validados em 09/12/2026.
+Não houve troca de senha. As orientações anteriores sobre incidente de entrada
+permanecem no histórico, sem presumir alteração de credenciais.
 
 O README concentra execução/manutenção e TESTES.md reúne as evidências. Não usar
-produção para executar a suíte local nem registrar credenciais nos documentos.
+produção para executar a suíte local. A exceção de documentação do IA-40 é somente
+o acesso de avaliação no README; credenciais de infraestrutura continuam privadas.
 
 ### 24.5 Coexistência dos ambientes e preservação dos dados
 
@@ -1366,3 +1368,17 @@ produção para executar a suíte local nem registrar credenciais nos documentos
 
 Histórico das melhorias desde o MVP demo:
 [UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>).
+
+## 25. Avaliação acadêmica e preparação final — IA-40
+
+O [README](README.md) contém site, e-mail e senha da conta administrativa hospedada para o
+professor, por autorização expressa. É um acesso ao sistema, independente do
+administrador local e das credenciais de PostgreSQL/Supabase/proxy.
+O papel ADMIN permite consultar usuários/denúncias e aplicar moderação com motivo;
+o roteiro orienta usar contas de teste. Somente o README guarda a credencial.
+
+Em 09/12/2026, login, consulta de sessão e logout passaram por HTTP no domínio
+Vercel. Isso valida o acesso informado, sem comprovar o fluxo inteiro da interface.
+Os seis Markdown de cada branch foram revisados conforme seu código. IA-39 já
+foi registrado em commits locais; IA-40 solicita novo commit de título hospedagem
+em cada branch e preparação para envio. Sem merge, alteração da tag ou push.
