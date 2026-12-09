@@ -2,10 +2,10 @@
 
 **Projeto:** FerramentaCompartilhada  
 **Disciplina:** Laboratório de Programação — Ciência da Computação / UNIFACVEST  
-**Versão deste registro:** 1.7 — preservação Git e preparação para hospedagem  
+**Versão deste registro:** 1.8 — publicação e coexistência local/nuvem
 **Atualizado em:** 08/12/2026  
 **Período documentado:** concepção, ambiente, implementação do MVP, melhorias solicitadas e revisão da documentação  
-**Status atual:** main e tag preservadas em 3904b50. Adaptações iniciais publicadas na feature/hospedagem como ba9585b. Usuário autenticou os provedores e criou projeto Supabase; bucket imagens criado e formulário Render preparado no IA-36. Ajustada chave secreta atual do Supabase; suíte com 72 testes aprovados. API/frontend ainda não implantados/validados na nuvem; credenciais e deploy continuam pendentes. Registros anteriores preservam o histórico real.
+**Status atual:** main conserva o código-base 3904b50 e a tag permanece nesse commit; feature/hospedagem publicada até 7db2859 na última conferência. Site https://ferramenta-compartilhada.vercel.app/ publicado; API Live, health/db, login e sessão após reload verificados. Bancos independentes; upload/fluxo completo pendentes. IA-39 autoriza documentação nas duas branches, com commits locais somente de Markdown, sem merge/push.
 
 > **LEIA PRIMEIRO — IMPORTANTE PARA OUTRAS IAs.** Este arquivo documenta como a IA foi usada: prompts, propostas, refinamentos, decisões e evidências. Não substitui a [documentação-mestre](DOCUMENTACAO_MESTRE.md). Todos os Markdown foram reunidos em docs por solicitação do estudante; referências à raiz em registros anteriores descrevem os caminhos usados na época. As seções iniciais e os Apêndices A–C são históricos; os registros IA-09 em diante relatam a implementação inspecionada/executada. O edital original em PDF é citado no histórico, mas não foi localizado nesta pasta. Não afirmar que ele foi conferido diretamente nesta revisão. Nunca confundir uma sugestão com uma ação executada ou um teste técnico com aprovação manual da dupla.
 
@@ -79,6 +79,9 @@ A tabela facilita localizar problema, iteração e decisão no formato do trabal
 | Adaptar sistema para hospedagem | IA-34 | Todas as mudanças na nova branch; Vercel/Render/Supabase | Proxy autenticado, TLS, Storage, RLS, configuração e guia; 71 testes/build aprovados; sem deploy externo. |
 | Prosseguir para implantação | IA-35 | Publicar as adaptações revisadas e verificar acesso aos provedores | Commit/push autorizados somente em feature/hospedagem; três painéis sem login, provisionamento aguarda usuário. |
 | Assumir configuração no computador | IA-36 | Usuário autenticou contas, criou projeto e pediu execução direta | Bucket real criado, Render preparado, correção para chave sb_secret e 72 testes; credenciais/deploy finais pendentes. |
+| Implantar API e corrigir proxy Vercel | IA-37 | Certificado oficial configurado; transform passou a referenciar o segredo pelo ambiente | API Live e health/db aprovado; correção publicada como 7db2859 e 10 testes de hospedagem aprovados. |
+| Registrar publicação, ambientes independentes e upgrades | IA-38 | Conciliar evidências posteriores ao commit, esclarecer dados locais/nuvem e substituir estados atuais desatualizados | Site público e login/reload verificados; banco local preservado; cinco Markdown atualizados e histórico criado, sem novo envio Git. |
+| Atualizar documentação nas duas branches | IA-39 | Pedido amplia o alcance à main somente para Markdown; cópia de trabalho isolada preserva processos ativos | Commits documentais independentes, contexto/testes de cada branch preservados, sem merge/push ou alteração de tag. |
 
 ---
 
@@ -1784,3 +1787,77 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
   operação no README, arquitetura na mestre, evidências/limites em TESTES e
   prompts/decisões neste histórico. Sessão de computador teve uma interrupção
   automática por identificação incerta da URL; retomada após pedido do usuário.
+
+### Registro IA-38 — Publicação verificada, ambientes independentes e histórico de upgrades
+
+- **Data de referência:** 2026-12-08.
+- **Prompts posteriores do estudante, transcritos sem correção:**
+  > OQUE DEVO FAZER? JA ESTA FUNCIONANDO? COMO TESTAR?
+
+  > NAO CONSIGO LOGAR EM ADMIN, QUAL A SENHA
+
+  > nessa versao hospedada, todos os dados foram resetados certo? e a versao local do main ainda esta funcionando? e continua com os dados?
+
+  > perfeito, agora preciso que voce atualize os arquivos, principalmente o readme se ainda nao fez, situando que o projeto tem tanto a versao local quanto a versao hospedada, tambem adicione o link da versao hospeadada, agora preciso que voce crie um arquivo .md chamado "UPGRADES DO PROJETO" onde cita todas as melhorias que nos fizemos no decorrer do projeto desde a primeira versao que era apenas com as demosnracoes, a hospedagem tambem conta como uma melhoria, e lembrese de atualizar todos os arquivos md conforme funcao de cada um, quando terminar me avise
+- **Evidências posteriores ao registro IA-37:** correção do proxy publicada em
+  7db285953a0677c0f6d34114b720ccde776151e0, autoria Wendell-Aurelio, coautoria e
+  committer Rafael. Vercel marcou Ready e atribuiu o domínio
+  https://ferramenta-compartilhada.vercel.app/. Backend permaneceu Live em b61be32;
+  deploy automático Render Off, produção Vercel acompanhando feature/hospedagem.
+- **Verificação da nuvem:** tela de login carregou; administrador autenticou,
+  sessão permaneceu após reload, aba administrativa consultou o usuário e
+  notificações mostraram estado vazio. Perfil abriu. Um atalho inseriu caractere
+  extra na senha durante o provisionamento; incidente explicado e correção
+  manual orientada, sem confirmação posterior. Não reproduzir credenciais aqui.
+  Seleção de foto interrompida pela ferramenta por URL incerta; upload não aprovado.
+- **Esclarecimento sobre os dados:** não houve reset do banco local. Supabase
+  foi criado com estrutura nova e bootstrap do administrador, sem seed/importação.
+  Bancos não sincronizam; dados cadastrados posteriormente na nuvem não foram
+  contados nesta revisão. A main foi preservada; a pasta/processos locais estavam
+  em feature/hospedagem, portanto não foi alegado um novo ensaio da main.
+- **Consulta local somente leitura:** Docker PostgreSQL saudável, 4 usuários,
+  6 ferramentas e 11 reservas. API local health/db e frontend 5173 responderam
+  HTTP 200. Consulta remota confirmou main/tag em 3904b50 e feature em 7db2859.
+  Primeiro acesso ao executável Docker foi bloqueado pela sandbox; consulta
+  repetida com a permissão do ambiente, sem alteração de dados/volumes.
+- **Pedido documental atual:** cinco Markdown próprios existentes em docs;
+  árvore Git limpa antes de editar. Mantida a centralização da documentação,
+  criado docs/UPGRADES DO PROJETO.md com etapas desde o MVP demonstrativo,
+  autenticação, perfil, reputação, moderação, notificações e hospedagem.
+- **Distribuição das informações:** README apresenta link público, comparação
+  dos ambientes, uso e execução local; mestre atualiza arquitetura e retomada;
+  TESTES registra cenários observados e pendências; AGENTS orienta continuidade;
+  este registro conserva prompts/decisões; UPGRADES sintetiza evolução funcional.
+  Checkpoints antigos foram preservados e identificados como históricos.
+- **Validação e limites:** alteração apenas documental; não repetida a suíte
+  funcional, não alterados código, .env, credenciais, banco ou serviços. Conferidos
+  seis Markdown e 29 links locais válidos; diff sem erros de whitespace.
+  Permanecem pendentes os testes completos
+  da nuvem e a correção administrativa mencionada. Sem novo commit/push nesta
+  etapa: o pedido atual solicita atualizar os arquivos e avisar ao terminar.
+
+### Registro IA-39 — Atualização documental nas duas branches
+
+- **Data:** 2026-12-08.
+- **Prompt exato do estudante:**
+  > atualize os arquivos md nas duas branchs
+- **Interpretação e escopo:** atualizar e registrar os seis Markdown em main e
+  feature/hospedagem, com commit próprio em cada branch. A ampliação para main
+  é expressa e limitada à documentação; não autoriza merge de código da feature,
+  mudança funcional, alteração da tag, credenciais, dados ou novo push.
+- **Estado inicial:** feature/hospedagem ativa em 7db2859, com os cinco Markdown
+  alterados e UPGRADES DO PROJETO.md novo, todos produzidos no IA-38. Main em
+  3904b50, sem outra cópia de trabalho. Alterações pendentes preservadas.
+- **Método:** worktree temporário de main, separado da pasta principal, para
+  editar somente docs sem trocar código sob os processos locais. Main mantém
+  instalação local/cinco migrações/59 testes históricos; feature conserva guia
+  de nuvem/seis migrações/72 testes históricos. Link público e evolução global
+  disponíveis nas duas, com alcance de cada branch explicitado.
+- **Autoria:** manter Wendell-Aurelio como autor, Rafael como coautor explícito
+  e committer, sem alterar configuração global ou reescrever histórico anterior.
+- **Preservação/verificação:** seis Markdown por branch; 29 links locais válidos
+  na feature e 26 na main, sem links quebrados ou erros de whitespace. Conferidos
+  arquivos fora de docs com os commits-base 3904b50 e 7db2859 e confirmar a tag
+  no commit original. Não executar testes no banco hospedado nem repetir suíte
+  por mudanças somente de texto. Hashes finais conferidos após criar os commits.
+- **Publicação:** commits locais; nenhum push, merge ou deploy solicitado nesta etapa.

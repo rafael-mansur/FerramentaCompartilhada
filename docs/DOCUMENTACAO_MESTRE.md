@@ -1,9 +1,9 @@
 # FerramentaCompartilhada — Documentação-mestre do projeto
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
-**Versão:** 1.9 — adaptação para Vercel, Render e Supabase  
+**Versão:** 2.0 — ambientes local e hospedado
 **Atualização:** 08/12/2026  
-**Situação atual:** main e tag preservadas em 3904b50. Trabalho exclusivo em feature/hospedagem, autoria Wendell/coautoria Rafael. IA-37: API online no Render, seis migrações no Supabase e health/db aprovado. Certificado oficial configurado para TLS verificado. Projeto Vercel criado, produção acompanha a feature; frontend aguarda novo deploy após corrigir a referência ao segredo no transform. Seções 20–24 descrevem funcionalidades/arquitetura; TESTES.md contém resultados e limites.
+**Situação atual:** ambientes local e hospedado disponíveis, com bancos independentes. Site público https://ferramenta-compartilhada.vercel.app/, frontend Ready em 7db2859 e API Live em b61be32 na última verificação. Código da main e tag preservam a base 3904b50; IA-39 autoriza commits somente documentais nas duas branches, sem merge/push. Código de nuvem somente em feature/hospedagem. Login administrativo, sessão após reload e consultas básicas verificados; upload e ensaio completo ainda pendentes. TESTES.md delimita evidências.
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
 
@@ -209,8 +209,8 @@ No MVP, **CONCLUIDA** será marcada pelo proprietário após a devolução; ela 
 O login real foi autorizado e implementado em 08/12/2026. Regras de propriedade
 continuam validadas no backend, usando somente a conta da sessão. Listagens e
 detalhes do catálogo não retornam endereço completo. Dados das contas de teste
-são fictícios. Hospedagem pública e preparação integral de produção não fazem
-parte desta etapa; limites atuais constam na seção 20.
+são fictícios. Hospedagem pública foi acrescentada posteriormente; arquitetura
+e separação de ambientes estão na seção 24, com limites de validação em TESTES.md.
 
 ---
 
@@ -832,6 +832,9 @@ Backend, frontend, Compose, Prisma, migrações, seed e testes estão implementa
 Use os comandos do README; não recrie arquivos ou diretórios. Cadastro/login
 reais foram adicionados em 08/12/2026; perfil, avaliações/denúncias e administração/
 notificações também estão implementados. Siga as seções 20–23 para as regras atuais.
+Hospedagem e operação local coexistem, com bancos/imagens separados; seção 24 e
+README explicam os endereços e a execução. O histórico de evolução está em
+[UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>).
 Revisão manual e evidências acadêmicas ainda precisam de fechamento. O histórico das subseções
 18.1–18.3 abaixo foi escrito antes da implementação e não deve ser executado
 como lista atual de tarefas.
@@ -840,15 +843,17 @@ como lista atual de tarefas.
 |---|---|
 | Revisão manual da interface e código | Dupla executa o checklist de TESTES.md e registra cenário, data, resultado e correções. |
 | Responsáveis e contribuições | Informar nomes e atividades efetivas de cada integrante; a divisão da seção 13.1 é proposta. |
-| Git/GitHub | main, tag de segurança e branch feature/hospedagem publicadas no commit 3904b50 (IA-33). Alterações de nuvem somente na nova branch, sem novo commit/push autorizado nesta etapa. |
+| Git/GitHub | Tag em 3904b50; main preserva seu código. Feature publicada até 7db2859 na última conferência; IA-39 registra atualização apenas documental nas duas branches, sem merge/push. |
+| Validação da nuvem | Site público, health/db, login administrativo e sessão após reload verificados. Concluir upload, fluxo completo e persistência após redeploy conforme TESTES.md. |
 | Kanban | Organizar tarefas reais e evidências do quadro; não simular datas nem um histórico que não ocorreu. |
 | Ensaio e persistência completa | Executar roteiro com reserva e reiniciar todos os processos sem remover volume; registrar resultado. |
 | Edital/prazo | PDF original não localizado no projeto; conferir os requisitos oficiais e a orientação atual com o professor. |
 
 Em 08/12/2026 o estudante reviu essa decisão e autorizou cadastro e login reais.
-A implementação atual está nas seções 20–23. Não recrie o seletor demo. A
-autorização IA-32 cobre consolidar as melhorias e documentos em commit local;
-publique no GitHub somente após autorização de envio.
+A implementação atual está nas seções 20–24. Não recrie o seletor demo.
+As publicações anteriores foram autorizadas e concluídas; o pedido IA-39 amplia
+a documentação às duas branches, com commits locais somente de Markdown.
+Preservar código da main, tag e histórico; não executar novo push nesta etapa.
 
 **Histórico abaixo:** plano inicial anterior à implementação, preservado para
 entender o processo. A retomada atual é a subseção 18.0.
@@ -903,7 +908,7 @@ a matriz de resultados e as validações manuais pendentes ficam em TESTES.md.
 | RF-26 — denúncias privadas | `backend/src/services/reputacao.js`; rotas de reputação; `Perfil.jsx` e `Reputacao.jsx` | `backend/test/reputacao.test.js`: alvo derivado, motivos, privacidade e unicidade; decisões cobertas também em `administracao.test.js`. |
 | RF-27/28 — administração e suspensões | `backend/src/services/administracao.js`; `utils/status-conta.js`; middleware de autenticação; `scripts/configure-admin.js`; `Administracao.jsx` | `backend/test/administracao.test.js`: papel consultado no banco, motivo, auditoria, revogação, expiração e decisões concorrentes; painel visual pendente. |
 | RF-29 — notificações pessoais | `backend/src/services/notificacoes.js`; serviços de reservas/reputação/administração; `frontend/src/components/Notificacoes.jsx` e `App.jsx` | `backend/test/administracao.test.js`: destinatários, transação, ausência de duplicação e leitura restrita; contador/polling visual pendente. |
-| RNF-09 — hospedagem | `render.yaml`; `frontend/vercel.ts`; `backend/src/lib/ambiente.js`, `armazenamento.js`; middleware `proxy.js`; Prisma config e migração RLS | `backend/test/hospedagem.test.js` e `storage-integracao.test.js`; schema/build e preservação local; serviços reais ainda não implantados. |
+| RNF-09 — hospedagem | `render.yaml`; `frontend/vercel.ts`; `backend/src/lib/ambiente.js`, `armazenamento.js`; middleware `proxy.js`; Prisma config e migração RLS | `backend/test/hospedagem.test.js` e `storage-integracao.test.js`; preservação local, frontend Ready, API Live, health/db e login/reload verificados; uploads e ensaio completo da nuvem pendentes em TESTES.md. |
 | RN-09 — endereço público | `ferramentaPublica` e `apresentar` no backend | Testes confirmam omissão pública e acesso do solicitante na aprovada. |
 | Execução Windows e erro de porta | `backend/src/server.js`; comandos no README | Teste de regressão de porta ocupada; registros IA-09/15. |
 
@@ -1320,18 +1325,44 @@ com health/db aprovado. PrismaPg exigiu configurar DATABASE_SSL_CA com o certifi
 público oficial Supabase Root 2021; validação de certificado e hostname mantidas.
 Vercel ferramenta-compartilhada criada, produção ligada a feature/hospedagem.
 Primeiro deploy rejeitou args do transform; correção referencia a variável pela
-plataforma em vez de serializar seu valor. Frontend e upload público ainda pendentes.
+plataforma em vez de serializar seu valor. O resultado posterior está abaixo.
 
 ### 24.4 Verificação e pendências
 
-Consultar TESTES.md para a suíte atual e a comparação de dados antes/depois.
-Os testes de HTTP/banco são reais no Docker; o provedor Storage é simulado.
-Configuração Vercel também foi conferida com o schema oficial. Isso não comprova
-credenciais, encaminhamento de headers/cookies ou permissões nos serviços reais.
+Após a correção publicada em 7db2859, a Vercel marcou Ready e atribuiu o domínio
+https://ferramenta-compartilhada.vercel.app/. Produção acompanha feature/hospedagem;
+API no Render permanece em b61be32, com deploy automático Off. O proxy foi
+verificado pelo login administrativo, manutenção da sessão após reload, consulta
+de usuários e notificações vazias. Perfil e tela de login foram observados.
 
-O README concentra a sequência de criação de Supabase, Render e Vercel, variáveis,
-validação e transferência opcional dos dados. Ainda precisam ser realizados:
-configuração de contas/segredos/domínios, deploy autorizado, testes do login e
-uploads no domínio público, redeploy com persistência, conferência do IP e eventual
-importação dos dados/imagens locais com backup. Não reutilizar o banco de produção
-para executar a suíte. Credenciais não devem ser enviadas no chat ou versionadas.
+Health/db do Render retornou status ok/banco PostgreSQL. A suíte completa anterior
+tem 72 aprovações; os 10 testes de hospedagem passaram após corrigir o transform.
+Storage continua simulado na suíte: tentativa real de selecionar foto foi
+interrompida pela ferramenta de computador; nenhum upload foi declarado aprovado.
+
+Faltam upload/remoção e persistência de imagens após redeploy, cadastro/logout e
+fluxo completo na nuvem, inspeção detalhada de cookies/headers/IP e celular.
+Um incidente de entrada acrescentou um caractere à senha administrativa durante
+o provisionamento; a correção foi orientada ao responsável, ainda sem confirmação.
+Não registrar valores de credenciais nem presumir que a alteração foi realizada.
+
+O README concentra execução/manutenção e TESTES.md reúne as evidências. Não usar
+produção para executar a suíte local nem registrar credenciais nos documentos.
+
+### 24.5 Coexistência dos ambientes e preservação dos dados
+
+- **Local:** Vite 5173 → Express 3000 → PostgreSQL 16 no Docker; imagens no disco.
+  Última consulta: Docker saudável, 4 usuários, 6 ferramentas e 11 reservas;
+  health/db e frontend HTTP 200. Essa verificação usou feature/hospedagem ativa,
+  sem trocar de branch para testar novamente a main.
+- **Nuvem:** Vercel → Render → Supabase PostgreSQL/Storage. Banco criado vazio,
+  com seis migrações e bootstrap do administrador, sem seed nem importação local.
+  Cadastros posteriores pertencem somente a esse ambiente; contagem atual não
+  foi levantada nesta revisão.
+- Não há sincronização automática entre os ambientes. Alterar um anúncio,
+  conta ou senha em um deles não modifica o outro.
+- Main/tag preservam código versionado, não um backup de banco, .env ou uploads.
+  Qualquer transferência futura exige backup e conferência próprios, sem reset.
+
+Histórico das melhorias desde o MVP demo:
+[UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>).

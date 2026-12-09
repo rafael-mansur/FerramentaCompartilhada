@@ -3,25 +3,97 @@
 
 Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de ferramentas entre vizinhos.
 
-**Atualização: 08/12/2026.** A versão funcional está publicada na `main`, commit
-`3904b50`, com Wendell-Aurelio como autor e Rafael como coautor. A tag
-`backup-pre-hospedagem-2026-12-08` protege esse ponto no GitHub. As adaptações
-para Vercel, Render e Supabase estão sendo feitas somente em `feature/hospedagem`;
-configuração e testes locais não significam implantação pública concluída.
-As adaptações iniciais foram publicadas como `ba9585b` em `feature/hospedagem`
-(IA-35). No IA-37, a API ficou online em
-https://ferramentacompartilhada-api.onrender.com e `/api/health/db` confirmou
-PostgreSQL. Seis migrações aplicadas no Supabase; bucket `imagens` configurado.
-O frontend na Vercel ainda aguarda validação após corrigir a referência ao segredo
-do proxy. Não considerar a hospedagem completa antes de testar a interface pública.
-Consulte [Hospedagem na nuvem](#hospedagem-na-nuvem) e os registros IA-33/34 em
-[DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md). Os valores das credenciais ficam somente nos provedores.
+**Atualização: 08/12/2026.** O projeto possui uma versão local e uma versão
+hospedada. A `main` mantém o código anterior à hospedagem, cuja base `3904b50`
+está protegida pela tag `backup-pre-hospedagem-2026-12-08`. As adaptações de nuvem
+estão exclusivamente em `feature/hospedagem`, sem merge na `main`. No IA-39,
+foi autorizada a atualização somente dos Markdown nas duas branches, com um
+commit documental em cada uma; isso não incorpora código de hospedagem na `main`.
+
+**Acessar a versão hospedada: [FerramentaCompartilhada](https://ferramenta-compartilhada.vercel.app/).**
+
+## Versão local e versão hospedada
+
+| Aspecto | Local, no computador | Hospedada, pela internet |
+|---|---|---|
+| Interface | [http://127.0.0.1:5173/](http://127.0.0.1:5173/) | [https://ferramenta-compartilhada.vercel.app/](https://ferramenta-compartilhada.vercel.app/) |
+| Backend | Express em `127.0.0.1:3000` | Express no Render, acessado pelo proxy da Vercel |
+| Banco | PostgreSQL 16 no Docker, volume `postgres_data` | PostgreSQL no Supabase |
+| Fotos e capas | Pasta local `backend/uploads/` | Supabase Storage, bucket `imagens` |
+| Inicialização | Docker + backend + frontend em execução | Abrir o link público; não exige iniciar serviços no computador |
+| Contas e registros | Dados locais anteriores preservados; Ana/Bruno disponíveis conforme seed local | Banco novo, iniciado com administrador; cadastros posteriores pertencem à nuvem |
+
+Os bancos são **independentes e não sincronizam automaticamente**. A implantação
+não apagou o banco local nem copiou seus usuários, anúncios, reservas ou fotos.
+Uma conta criada no ambiente local não passa a existir no site hospedado.
+Na última conferência local, havia **4 usuários, 6 ferramentas e 11 reservas**;
+backend, frontend e conexão com PostgreSQL responderam normalmente.
+
+A branch ativa da pasta é `feature/hospedagem`. O teste local mais recente foi
+feito nela; a `main` está preservada, mas não foi selecionada novamente para esse
+teste. Branches guardam código; banco, `.env` e uploads exigem preservação própria.
+
+Na última verificação da nuvem, a Vercel marcou o frontend como Ready no commit
+`7db2859`; a API no Render ficou Live em `b61be32`. Login administrativo, sessão
+após recarregar, consulta de usuários e notificações foram verificados. O teste
+de upload foi interrompido no seletor de arquivos e **não está aprovado**; fluxo
+completo e persistência após redeploy continuam pendentes em [TESTES.md](TESTES.md).
+
+### Abrir a versão hospedada
+
+1. Acesse o [site público](https://ferramenta-compartilhada.vercel.app/).
+2. Use **Cadastre-se** para criar uma conta comum ou entre com uma conta já
+   cadastrada nesse ambiente. Não há seletor de perfis de demonstração.
+3. Após entrar, use catálogo, anúncios, reservas, perfil e notificações.
+   Administração aparece apenas para contas com papel ADMIN.
+
+O administrador usa `admin@adm.com`, com senha particular definida para a nuvem.
+Senhas não são publicadas nos documentos. A correção da senha administrativa
+após um incidente de entrada foi orientada ao responsável, sem confirmação de
+conclusão; não há recuperação de senha por e-mail implementada.
+No plano gratuito, a API pode demorar a responder após inatividade.
+
+### Iniciar a instalação local já configurada
+
+Abra o Docker Desktop. Em um PowerShell, inicie o banco:
+
+```powershell
+cd C:\FerramentaCompartilhada
+$dockerExePath = Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\resources\bin\docker.exe'
+& $dockerExePath compose up -d
+```
+
+Em outro terminal, inicie o backend:
+
+```powershell
+cd C:\FerramentaCompartilhada\backend
+npm.cmd run dev
+```
+
+Em um terceiro terminal, inicie o frontend:
+
+```powershell
+cd C:\FerramentaCompartilhada\frontend
+npm.cmd run dev
+```
+
+Abra [a interface local](http://127.0.0.1:5173/). Se os serviços já estiverem
+rodando, apenas abra o endereço. Não é necessário rodar seed, reset ou recriar
+o banco para voltar a usar o sistema. Para primeira instalação, siga as seções
+de PostgreSQL, API e frontend abaixo, preservando arquivos `.env` existentes.
+
+Consulte [o histórico de upgrades](<UPGRADES DO PROJETO.md>) para a evolução desde
+o MVP com demonstrações e [Hospedagem na nuvem](#hospedagem-na-nuvem) para operação
+dos provedores. Prompts e decisões estão em [DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md).
 
 ## Objetivo
 
 Permitir que moradores anunciem ferramentas de uso eventual e que outros usuários solicitem seu aluguel ou empréstimo.
 
-## Funcionalidades implementadas no protótipo local
+## Funcionalidades implementadas
+
+Os recursos abaixo estão no código usado localmente e na hospedagem. A extensão
+da verificação em cada ambiente está em [TESTES.md](TESTES.md).
 
 - Cadastro com nome, e-mail, telefone com DDD e senha; login e logout.
 - Sessão persistida no PostgreSQL por oito horas, com cookie HttpOnly/SameSite=Strict.
@@ -46,7 +118,8 @@ Permitir que moradores anunciem ferramentas de uso eventual e que outros usuári
 - Backend: Node.js com Express
 - Banco de dados: PostgreSQL 16
 - ORM: Prisma 7.10.1
-- Infraestrutura: Docker Compose
+- Infraestrutura local: Docker Compose
+- Hospedagem: Vercel (frontend), Render (API), Supabase (banco e imagens)
 - Versionamento: Git e GitHub
 
 ## Estado do desenvolvimento
@@ -62,7 +135,8 @@ Prisma 7 conectado ao banco, com seis migrações: estrutura inicial,
 autenticação, perfil, avaliações/denúncias, administração/notificações e
 proteção de acesso público às tabelas por RLS.
 A rota `GET /api/health/db` testa a conexão PostgreSQL.
-O seed inclui duas contas completas de teste, quatro categorias e três anúncios ilustrativos.
+O seed local inclui duas contas completas de teste, quatro categorias e três
+anúncios ilustrativos. Ele não foi executado no banco hospedado.
 O fluxo de anúncios e reservas está implementado e validado por testes de API.
 A revisão manual das novas telas e o ensaio da apresentação ainda estão pendentes.
 Consulte [a matriz de verificação e o checklist manual](TESTES.md).
@@ -189,9 +263,9 @@ cd C:\FerramentaCompartilhada\frontend
 npm.cmd run build
 ```
 
-O resultado fica em `frontend/dist/`, ignorado pelo Git. O proxy descrito acima
-é de desenvolvimento; o build não inclui um servidor de API nem uma configuração
-de hospedagem integrada. Nesta etapa, utilize `npm.cmd run dev` para a integração.
+O resultado fica em `frontend/dist/`, ignorado pelo Git. O build não inicia um
+servidor de API. Localmente, use `npm.cmd run dev` com o proxy Vite; na nuvem,
+`frontend/vercel.ts` configura o proxy para a API do Render.
 
 O sistema abre na tela de login. Use Cadastre-se para criar uma conta com nome,
 e-mail, telefone com DDD e senha de 8 a 100 caracteres. A tela informa somente
@@ -645,8 +719,12 @@ preservando contas, reservas, avaliações e denúncia existentes. Não precisa 
 
 ## Hospedagem na nuvem
 
-O código foi adaptado para esta distribuição. Os painéis e a implantação real
-ainda não foram configurados nesta etapa.
+Os serviços já foram provisionados. A interface pública está em
+[ferramenta-compartilhada.vercel.app](https://ferramenta-compartilhada.vercel.app/)
+e o diagnóstico do banco em
+[/api/health/db no Render](https://ferramentacompartilhada-api.onrender.com/api/health/db).
+As instruções abaixo são referência para manutenção ou uma nova implantação;
+não é necessário recriar os serviços para usar o site existente.
 
 | Serviço | Responsabilidade | Configuração versionada |
 |---|---|---|
@@ -665,14 +743,16 @@ e nos [rewrites externos](https://vercel.com/docs/routing/rewrites).
 ### 1. Preservação e preparação
 
 - Conferir `git branch --show-current`: deve ser `feature/hospedagem`.
-- `main` e a tag de segurança continuam em `3904b50`; não fazer merge nesta etapa.
+- A tag de segurança continua em `3904b50`. A `main` conserva o código dessa
+  base e recebe apenas a atualização documental IA-39; não fazer merge da feature.
 - A tag guarda arquivos versionados. Fazer backup separado do PostgreSQL e de
   `backend/uploads/` antes de transferir dados; `.env` não entra no Git.
 - Não substituir a DATABASE_URL local pela de produção para executar testes.
   A suíte cria/remove registros de teste e deve continuar apontando para Docker.
 - A publicação das adaptações na nova branch foi autorizada no IA-35. O deploy
-  real depende dos painéis autenticados; publicação no GitHub não coloca a API
-  ou o site automaticamente no ar. Nunca enviar `.env`.
+  inicial foi concluído nos provedores. Na configuração atual, Vercel acompanha
+  feature/hospedagem; Render está com deploy automático Off e exige publicação
+  manual para atualizar a API. Nunca enviar `.env`.
 
 ### 2. Supabase: banco e Storage
 
@@ -694,7 +774,7 @@ e nos [rewrites externos](https://vercel.com/docs/routing/rewrites).
    **5 MB** e tipos `image/jpeg`, `image/png`, `image/webp`. As fotos/capas são
    públicas por URL; não armazenar documentos ou imagens confidenciais nele.
    Não conceder políticas públicas de upload/delete: escrita é feita pelo
-   backend com a chave service_role. Guardar SUPABASE_URL, nome do bucket e chave.
+   backend com a chave secreta atual. Guardar SUPABASE_URL, nome do bucket e chave.
 
 Referências: [Prisma com Supabase](https://supabase.com/docs/guides/database/prisma),
 [conexão e TLS](https://supabase.com/docs/guides/database/connecting-to-postgres)
@@ -702,13 +782,16 @@ e [Storage](https://supabase.com/docs/guides/storage/uploads/standard-uploads).
 
 ### 3. Render: backend
 
-Importar o repositório como Blueprint, escolhendo **feature/hospedagem** e
+Para uma nova instalação, importar o repositório como Blueprint, escolhendo **feature/hospedagem** e
 `render.yaml` na raiz. O template usa plano free, root `backend`, Node 24,
 `HOST=0.0.0.0` e a PORT fornecida pela plataforma. Build:
 `npm ci --include=dev && npm run prisma:generate`; start: `npm run start:cloud`.
 O start valida o ambiente, aplica migrations existentes, garante o administrador
 e inicia a API. Não faz reset, seed de anúncios ou troca de senhas existentes.
 Deploy automático fica desligado inicialmente; disparar manualmente após revisar.
+O serviço atual foi criado pelo formulário Web Service com os mesmos parâmetros,
+plano Free e região Oregon. Nele, DATABASE_SSL_CA foi necessária e configurada
+com o certificado público oficial Supabase Root 2021, mantendo TLS verificado.
 
 | Variável no Render | Preencher com |
 |---|---|
@@ -752,8 +835,9 @@ de senha em produção ficam limitadas a duas simultâneas para conter uso de me
 
 ### 4. Vercel: frontend
 
-1. Importar o mesmo repositório; Root Directory: **frontend**, framework Vite,
-   Node **24.x**. Definir a **Production Branch como feature/hospedagem** antes
+1. Para uma nova instalação, importar o mesmo repositório; Root Directory:
+   **frontend**, framework Vite, Node **24.x**. Definir em Environments → Production
+   o **Branch Tracking como feature/hospedagem** antes
    de utilizar essa implantação como ambiente principal de testes.
 2. Configurar **BACKEND_URL** com a origem HTTPS efetiva do serviço Render,
    sem `/api`; configurar **API_PROXY_SECRET** com o mesmo valor do Render.
@@ -762,6 +846,8 @@ de senha em produção ficam limitadas a duas simultâneas para conter uso de me
 3. A configuração `vercel.ts` fornece install `npm ci`, build `npm run build`
    e output `dist`, encaminhando API/uploads ao Render. Falta de variáveis
    interrompe a avaliação da configuração, evitando URLs fictícias em produção.
+   O transform usa `args: '$API_PROXY_SECRET'` e `env: ['API_PROXY_SECRET']`;
+   a Vercel resolve o valor no proxy, sem serializá-lo na configuração pública.
 4. Confirmar a URL estável e ajustar APP_ORIGIN no Render antes de testar login.
    URLs aleatórias de Preview não são liberadas automaticamente. Para Preview,
    usar backend/banco de teste separado com origem exata e segredo próprios.
@@ -773,6 +859,10 @@ foto, capa do anúncio, reserva, avaliações e administração. Conferir notifi
 cookie Secure/HttpOnly/Strict, ausência de cache pessoal e bloqueio de outro domínio.
 Fazer redeploy do Render e confirmar que imagens e dados continuam disponíveis.
 Validar a separação de IPs pelo proxy e os limites de autenticação no ambiente real.
+
+Já conferidos: frontend Ready, API Live, health/db, login administrativo, sessão
+após reload, consulta administrativa e notificações vazias. Os demais cenários
+acima continuam na checklist; implantação publicada não significa teste completo.
 
 O deploy em banco vazio começa com o administrador, sem copiar automaticamente
 contas, sessões ou anúncios do computador. Para preservar também os dados na
@@ -791,6 +881,7 @@ ou permissões de um projeto Supabase real. A checklist completa está em [TESTE
 | [Registro de uso da IA](DOCUMENTACAO_IA.md) | Prompts reais, iterações, erros, correções e critérios de aceitação técnica. |
 | [Testes](TESTES.md) | Resultados e limites da verificação; validações manuais pendentes. |
 | [AGENTS.md](AGENTS.md) | Orientar agentes que forem trabalhar nos arquivos. |
+| [UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>) | Histórico das melhorias desde o MVP demonstrativo até os ambientes local e hospedado. |
 
 Evite manter cópias divergentes dos requisitos: a documentação-mestre é a
 referência do produto. Consulte sua seção 19 para ligar requisitos ao código e

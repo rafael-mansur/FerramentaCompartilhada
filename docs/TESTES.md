@@ -1,6 +1,49 @@
 # Verificação atual — 08/12/2026
 
-## Implantação real da API e correção do proxy Vercel — IA-37
+## Documentação nas duas branches — IA-39
+
+Pedido explícito de atualizar Markdown em main e feature/hospedagem. Cada branch
+recebe um commit documental próprio, sem merge/push; tag de segurança intocada.
+README e evidências de main distinguem seu código local (59 testes/cinco migrações)
+das adaptações/testes de nuvem presentes somente na feature (72/seis migrações).
+O histórico de upgrades aparece nas duas, indicando o alcance de cada versão.
+Nenhum teste funcional é repetido por esta revisão de texto; validação documental
+e comparação dos arquivos fora de docs são usadas para conferir a preservação.
+
+## Ambientes local e hospedado — consolidação IA-38
+
+| Cenário | Resultado efetivamente observado |
+|---|---|
+| Frontend hospedado | Vercel Ready no commit 7db2859; tela de login carregou em https://ferramenta-compartilhada.vercel.app/ |
+| API hospedada | Render Live no b61be32; health/db retornou status ok/banco PostgreSQL |
+| Autenticação na nuvem | Login administrativo funcionou; sessão permaneceu após recarregar a página |
+| Consultas na nuvem | Aba administrativa listou o administrador; notificações carregaram estado vazio; perfil abriu |
+| Foto na nuvem | Tentativa interrompida ao abrir seletor de arquivos por bloqueio da ferramenta de computador; envio não confirmado |
+| Banco local | Contêiner saudável, 4 usuários, 6 ferramentas, 11 reservas, consulta somente leitura |
+| Serviços locais | API /api/health/db e frontend 5173 HTTP 200; banco PostgreSQL acessível |
+| Código preservado | Main e tag no remoto em 3904b50; feature/hospedagem em 7db2859, sem merge/force |
+| Alcance do teste local | Executado com feature/hospedagem ativa; main não foi selecionada novamente |
+
+Supabase recebeu estrutura nova e bootstrap administrativo, sem seed/reset ou
+importação dos dados locais. Não há sincronização entre bancos. As contagens
+acima são do Docker, não da nuvem, e representam a última consulta realizada.
+
+**Pendente:** cadastro/logout e fluxo completo de reservas, avaliações, denúncias
+e moderação na nuvem; envio/remoção de imagens; persistência após redeploy;
+inspeção detalhada de cookies/headers/IP, primeira chamada após inatividade e
+revisão em celular. Senha administrativa sofreu incidente de entrada e foi
+orientada correção manual; conclusão ainda não confirmada. Nenhuma senha consta aqui.
+
+**Revisão documental atual:** cinco documentos atualizados e histórico de upgrades
+criado. Sem alteração funcional, migração ou nova execução da suíte nesta revisão.
+As últimas evidências automatizadas são 72 testes completos no IA-36 e 10 de
+hospedagem após a correção no IA-37. Conferidos seis Markdown, 29 links locais
+válidos e diff sem erros de whitespace; isso não substitui testes de produção.
+
+Os registros abaixo preservam checkpoints históricos. Seus itens pendentes devem
+ser interpretados na data de cada etapa; o estado atual é a tabela acima.
+
+## Histórico — implantação da API e correção do proxy Vercel — IA-37
 
 - Render serviço ferramentacompartilhada-api em estado Live, commit b61be32,
   branch feature/hospedagem, plano Free. GET público `/api/health/db` retornou
@@ -17,7 +60,7 @@
   instalação de inspeção removida. Nenhuma dependência nova mantida.
 - Pendente: validar novo deploy Vercel, login/cookies, imagens e persistência real.
 
-## Configuração real dos provedores e chave Supabase atual — IA-36
+## Histórico — configuração dos provedores e chave Supabase — IA-36
 
 - `npm.cmd test` no backend: **72 testes aprovados, zero falhas**. Mantidos os
   71 anteriores e acrescentado teste de prioridade/header da chave `sb_secret`.
@@ -40,7 +83,7 @@
   aplicar migrations remotas e validar API/frontend/Storage reais. Criar bucket
   não comprova ainda upload autenticado ou funcionamento completo na nuvem.
 
-## Hospedagem — resultado atual (IA-34)
+## Histórico — adaptação inicial de hospedagem (IA-34)
 
 - Branch de trabalho: **feature/hospedagem**. main e a tag remota de segurança
   permanecem no commit **3904b50**, com autoria preservada. IA-34 implementou
@@ -119,7 +162,7 @@ e gerados permanecem ignorados. A busca nos arquivos preparados não encontrou
 as senhas funcionais locais nem padrões de chaves privadas/tokens. Quebras de
 linha de dois espaços intencionais nos Markdown foram preservadas.
 
-## Administração e notificações — resultado mais recente
+## Histórico — administração e notificações (IA-31)
 
 - `backend`: `npm.cmd test` → **59 testes aprovados, zero falhas**: 12 de
   administração/notificações e 47 anteriores. Build React aprovado.
