@@ -1,5 +1,28 @@
 # Verificação atual — 08/12/2026
 
+## Configuração real dos provedores e chave Supabase atual — IA-36
+
+- `npm.cmd test` no backend: **72 testes aprovados, zero falhas**. Mantidos os
+  71 anteriores e acrescentado teste de prioridade/header da chave `sb_secret`.
+  Integração HTTP/PostgreSQL de fotos e capas agora simula também o formato novo.
+- SUPABASE_SECRET_KEY tem prioridade; enviada somente em `apikey`, sem Bearer.
+  SUPABASE_SERVICE_ROLE_KEY permanece como fallback para instalações anteriores.
+  Cache-Control de upload normalizado para `max-age=3600`. Sem dependência ou
+  migração adicional; frontend inalterado desde seu último build aprovado.
+- Sessões dos três provedores autenticadas pelo usuário. Projeto Supabase
+  qvibokxntsfbldadvpjk existente na região us-east-1. Bucket `imagens` criado e
+  conferido no painel: PUBLIC, 5 MB, image/jpeg, image/png e image/webp.
+- Render em formulário de criação: Node, feature/hospedagem, backend,
+  `npm ci --include=dev && npm run prisma:generate`, `npm run start:cloud`,
+  plano Free, cinco variáveis não secretas, health `/api/health/db` e auto-deploy Off.
+  Ainda não foi clicado o botão de deploy com credenciais completas.
+- Vercel em importação do frontend/Vite; a seleção por URL de branch com barra
+  foi ambígua. Não foi feito deploy com referência ambígua. Preparada seleção do
+  commit exato da feature, com Branch Tracking a conferir antes da entrega.
+- Falta conectar a senha do banco, preencher credenciais nos provedores,
+  aplicar migrations remotas e validar API/frontend/Storage reais. Criar bucket
+  não comprova ainda upload autenticado ou funcionamento completo na nuvem.
+
 ## Hospedagem — resultado atual (IA-34)
 
 - Branch de trabalho: **feature/hospedagem**. main e a tag remota de segurança

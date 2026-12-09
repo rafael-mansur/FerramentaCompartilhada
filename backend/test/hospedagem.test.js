@@ -104,6 +104,22 @@ test('falha do storage é 503 sem credencial ou detalhes do provedor; não cria 
   await assert.rejects(readFile(`${pastaUploads}/${nome}`), { code: 'ENOENT' });
 });
 
+test('chave atual sb_secret tem prioridade e é enviada só em apikey, preservando suporte legado', async (t) => {
+  const chave = 'sb_secret_ficticia_exclusiva_teste';
+  ambiente(t, { ...envNuvem, SUPABASE_SECRET_KEY: chave });
+  const chamadas = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => { chamadas.push(options); return new Response('{}'); });
+  const url = await salvarImagem(`${randomUUID()}.png`, Buffer.from('teste'), 'image/png');
+  await removerImagem(url);
+  assert.equal(configuracaoStorage().chave, chave);
+  assert.equal(chamadas.length, 2);
+  for (const chamada of chamadas) {
+    assert.equal(chamada.headers.apikey, chave); assert.equal(chamada.headers.Authorization, undefined);
+  }
+  assert.equal(chamadas[0].headers['cache-control'], 'max-age=3600');
+  assert.equal(configuracaoStorage(envNuvem).chave, envNuvem.SUPABASE_SERVICE_ROLE_KEY);
+});
+
 test('Vercel encaminha API/uploads ao backend HTTPS e falha sem BACKEND_URL', () => {
   const caminho = new URL('../../frontend/vercel.ts', import.meta.url).href;
   const script = `const { config } = await import(${JSON.stringify(caminho)}); console.log(JSON.stringify(config));`;

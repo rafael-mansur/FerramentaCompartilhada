@@ -8,9 +8,10 @@ Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de f
 `backup-pre-hospedagem-2026-12-08` protege esse ponto no GitHub. As adaptações
 para Vercel, Render e Supabase estão sendo feitas somente em `feature/hospedagem`;
 configuração e testes locais não significam implantação pública concluída.
-IA-35 autoriza registrar/publicar as adaptações em `feature/hospedagem` para
-iniciar a implantação; os três painéis foram encontrados sem sessão autenticada.
-O provisionamento depende de entrar nas contas pelo navegador.
+As adaptações iniciais foram publicadas como `ba9585b` em `feature/hospedagem`
+(IA-35). No IA-36, as sessões foram autenticadas, o projeto Supabase criado pelo
+usuário e o bucket `imagens` configurado. API e frontend ainda não estão publicados;
+os formulários e credenciais continuam em preparação.
 Consulte [Hospedagem na nuvem](#hospedagem-na-nuvem) e os registros IA-33/34 em
 [DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md). Credenciais e serviços externos ainda precisam ser configurados.
 
@@ -717,8 +718,12 @@ Deploy automático fica desligado inicialmente; disparar manualmente após revis
 | UPLOAD_STORAGE | `supabase` (já no template) |
 | SUPABASE_URL | Origem HTTPS do projeto Supabase |
 | SUPABASE_STORAGE_BUCKET | Nome do bucket público de imagens |
-| SUPABASE_SERVICE_ROLE_KEY | Chave de serviço; somente no backend |
+| SUPABASE_SECRET_KEY | Chave atual `sb_secret_...`; somente no backend Render |
 | ADMIN_EMAIL / ADMIN_PASSWORD | Conta administrativa da nuvem; senha nova com 12–100 caracteres |
+
+O Storage envia a chave atual apenas em `apikey`, pois `sb_secret` não é JWT.
+Instalações anteriores podem manter SUPABASE_SERVICE_ROLE_KEY como fallback.
+Referência: [tipos e uso das chaves Supabase](https://supabase.com/docs/guides/getting-started/api-keys).
 
 Gerar o segredo de proxy localmente, copiar aos dois painéis e não versionar:
 

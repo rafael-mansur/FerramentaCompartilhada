@@ -3,7 +3,7 @@
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
 **Versão:** 1.9 — adaptação para Vercel, Render e Supabase  
 **Atualização:** 08/12/2026  
-**Situação atual:** versão funcional publicada em main, commit 3904b50, com Wendell-Aurelio como autor e Rafael como coautor. Tag backup-pre-hospedagem-2026-12-08 preserva esse commit. Adaptações de nuvem realizadas somente em feature/hospedagem; IA-35 autoriza registrar/publicar essa evolução e prosseguir para implantação. Painéis Supabase/Render/Vercel sem login; serviços ainda não provisionados. Seções 20–23 descrevem o sistema funcional; seção 24 registra arquitetura de hospedagem e seus limites. Resultados atuais e preservação dos dados estão em TESTES.md.  
+**Situação atual:** main e tag preservadas em 3904b50, com Wendell-Aurelio como autor e Rafael como coautor. Adaptações iniciais publicadas como ba9585b somente em feature/hospedagem. IA-36 registra sessões autenticadas, projeto Supabase criado pelo usuário e bucket imagens configurado. Formulários Render/Vercel preparados; API/frontend ainda sem deploy validado. Ajustada integração para chave Supabase atual, mantendo suporte legado. Seções 20–24 descrevem funcionalidades/arquitetura; TESTES.md contém resultados atuais.  
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
 
@@ -1294,7 +1294,7 @@ das tabelas; autenticação/permissões continuam no Express. Desativar Data API
 Supabase, pois ela não participa do sistema. Nenhuma migração antiga foi editada.
 
 UPLOAD_STORAGE=local mantém uploads de desenvolvimento. Em produção é obrigatório
-supabase, com SUPABASE_URL, SUPABASE_STORAGE_BUCKET e SUPABASE_SERVICE_ROLE_KEY
+supabase, com SUPABASE_URL, SUPABASE_STORAGE_BUCKET e SUPABASE_SECRET_KEY
 somente no backend. O bucket é público para leitura, restrito a JPG/PNG/WebP até
 5 MB, sem políticas públicas de escrita. A API verifica a assinatura da imagem,
 gera UUID e envia bytes via HTTPS. Banco guarda a URL pública; atualização/remoção
@@ -1304,6 +1304,14 @@ Capas remotas são mantidas na edição sem arquivo novo; a interface distingue
 capas enviadas das três ilustrações locais. Falha do provedor retorna 503 sem
 expor credenciais e preserva o registro anterior, sem fallback para disco efêmero.
 As pastas locais existentes continuam disponíveis e não foram apagadas ou migradas.
+
+**Atualização IA-36:** o projeto real usa chaves atuais `sb_secret`, enviadas ao
+Storage somente no header `apikey`; não são JWT e não devem ser usadas como
+Bearer. SUPABASE_SERVICE_ROLE_KEY fica como fallback de compatibilidade.
+Nenhuma chave real é enviada ao frontend ou versionada. O bucket `imagens` foi
+criado no projeto qvibokxntsfbldadvpjk, região us-east-1, com leitura pública,
+tipos JPG/PNG/WebP e limite de 5 MB. Não há políticas públicas de escrita.
+Não foram importados dados locais ou executadas migrations no projeto remoto.
 
 ### 24.4 Verificação e pendências
 

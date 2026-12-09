@@ -40,10 +40,11 @@ export function configuracaoStorage(env = process.env) {
   if (provedor === 'local') return { provedor };
   const origem = origemPublica(env.SUPABASE_URL, 'SUPABASE_URL', true);
   const bucket = env.SUPABASE_STORAGE_BUCKET;
-  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(bucket || '') || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error('Configure SUPABASE_STORAGE_BUCKET e SUPABASE_SERVICE_ROLE_KEY no backend.');
+  const chave = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(bucket || '') || !chave) {
+    throw new Error('Configure SUPABASE_STORAGE_BUCKET e SUPABASE_SECRET_KEY no backend.');
   }
-  return { provedor, origem, bucket, chave: env.SUPABASE_SERVICE_ROLE_KEY };
+  return { provedor, origem, bucket, chave };
 }
 
 export function validarProducao(env = process.env) {

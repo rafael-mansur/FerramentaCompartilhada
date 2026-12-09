@@ -10,7 +10,8 @@ async function solicitarStorage(config, caminho, opcoes) {
   try {
     const resposta = await fetch(`${config.origem}/storage/v1/${caminho}`, {
       ...opcoes, redirect: 'error', signal: AbortSignal.timeout(5000),
-      headers: { apikey: config.chave, Authorization: `Bearer ${config.chave}`, ...opcoes.headers },
+      // sb_secret não é JWT: o gateway espera essa chave somente em apikey.
+      headers: { apikey: config.chave, ...(!config.chave.startsWith('sb_secret_') ? { Authorization: `Bearer ${config.chave}` } : {}), ...opcoes.headers },
     });
     // Libera a conexão sem propagar mensagens ou credenciais do provedor.
     await resposta.arrayBuffer();
@@ -25,7 +26,7 @@ export async function salvarImagem(nome, buffer, tipo) {
   const config = configuracaoStorage();
   if (config.provedor === 'supabase') {
     await solicitarStorage(config, `object/${config.bucket}/${nome}`, {
-      method: 'POST', body: buffer, headers: { 'Content-Type': tipo, 'x-upsert': 'false', 'cache-control': '3600' },
+      method: 'POST', body: buffer, headers: { 'Content-Type': tipo, 'x-upsert': 'false', 'cache-control': 'max-age=3600' },
     });
     return `${config.origem}/storage/v1/object/public/${config.bucket}/${nome}`;
   }

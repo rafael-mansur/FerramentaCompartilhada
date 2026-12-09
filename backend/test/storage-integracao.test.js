@@ -12,7 +12,7 @@ const fetchReal = globalThis.fetch;
 const origemStorage = 'https://storage-integracao.example.test';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5XcAAAAASUVORK5CYII=', 'base64');
 let server, base, dono, terceiro, categoria, ferramenta, falhar = false;
-const chaves = ['UPLOAD_STORAGE', 'SUPABASE_URL', 'SUPABASE_STORAGE_BUCKET', 'SUPABASE_SERVICE_ROLE_KEY'];
+const chaves = ['UPLOAD_STORAGE', 'SUPABASE_URL', 'SUPABASE_STORAGE_BUCKET', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY'];
 const anteriores = Object.fromEntries(chaves.map(chave => [chave, process.env[chave]]));
 async function pedir(caminho, { method = 'GET', body, conta = dono } = {}) {
   const multipart = body instanceof FormData;
@@ -27,9 +27,11 @@ function anuncio(url = '/imagens/furadeira.svg') { return { titulo: `Storage ${s
 function multipartAnuncio(url) { const form = foto('capa'); for (const [chave, valor] of Object.entries(anuncio(url))) form.set(chave, valor); return form; }
 before(async () => {
   process.env.UPLOAD_STORAGE = 'supabase'; process.env.SUPABASE_URL = origemStorage;
-  process.env.SUPABASE_STORAGE_BUCKET = 'imagens'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'chave-ficticia-integracao';
+  process.env.SUPABASE_STORAGE_BUCKET = 'imagens'; process.env.SUPABASE_SECRET_KEY = 'sb_secret_ficticia_exclusiva_integracao';
   mock.method(globalThis, 'fetch', async (url, opcoes) => {
     if (!String(url).startsWith(`${origemStorage}/`)) return fetchReal(url, opcoes);
+    assert.equal(opcoes.headers.apikey, process.env.SUPABASE_SECRET_KEY);
+    assert.equal(opcoes.headers.Authorization, undefined);
     if (falhar) return new Response('falha ficticia', { status: 503 });
     const nome = new URL(url).pathname.split('/').pop();
     if (opcoes.method === 'POST') objetos.set(`${origemStorage}/storage/v1/object/public/imagens/${nome}`, opcoes.body);

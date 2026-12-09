@@ -5,7 +5,7 @@
 **Versão deste registro:** 1.7 — preservação Git e preparação para hospedagem  
 **Atualizado em:** 08/12/2026  
 **Período documentado:** concepção, ambiente, implementação do MVP, melhorias solicitadas e revisão da documentação  
-**Status atual:** versão funcional publicada em main no commit 3904b50, Wendell como autor e Rafael como coautor. Tag de segurança preserva esse ponto (IA-33). Adaptações para Vercel/Render/Supabase implementadas somente em feature/hospedagem (IA-34), com 71 testes aprovados e build concluído. Seis migrações aplicadas no banco local e dados preservados. IA-35 autoriza registrar/publicar a nova branch e prosseguir para implantação; painéis dos três provedores requerem login. Serviços/credenciais/deploy externos ainda pendentes. Registros anteriores preservam o histórico real.
+**Status atual:** main e tag preservadas em 3904b50. Adaptações iniciais publicadas na feature/hospedagem como ba9585b. Usuário autenticou os provedores e criou projeto Supabase; bucket imagens criado e formulário Render preparado no IA-36. Ajustada chave secreta atual do Supabase; suíte com 72 testes aprovados. API/frontend ainda não implantados/validados na nuvem; credenciais e deploy continuam pendentes. Registros anteriores preservam o histórico real.
 
 > **LEIA PRIMEIRO — IMPORTANTE PARA OUTRAS IAs.** Este arquivo documenta como a IA foi usada: prompts, propostas, refinamentos, decisões e evidências. Não substitui a [documentação-mestre](DOCUMENTACAO_MESTRE.md). Todos os Markdown foram reunidos em docs por solicitação do estudante; referências à raiz em registros anteriores descrevem os caminhos usados na época. As seções iniciais e os Apêndices A–C são históricos; os registros IA-09 em diante relatam a implementação inspecionada/executada. O edital original em PDF é citado no histórico, mas não foi localizado nesta pasta. Não afirmar que ele foi conferido diretamente nesta revisão. Nunca confundir uma sugestão com uma ação executada ou um teste técnico com aprovação manual da dupla.
 
@@ -78,6 +78,7 @@ A tabela facilita localizar problema, iteração e decisão no formato do trabal
 | Publicar versão funcional e preservar base antes da nuvem | IA-33 | Conferir Git, sincronizar sem sobrescrever, criar tag e branch com autorização de publicação separada | main, tag e feature/hospedagem confirmadas no commit 3904b50; arquivos/autoria preservados. |
 | Adaptar sistema para hospedagem | IA-34 | Todas as mudanças na nova branch; Vercel/Render/Supabase | Proxy autenticado, TLS, Storage, RLS, configuração e guia; 71 testes/build aprovados; sem deploy externo. |
 | Prosseguir para implantação | IA-35 | Publicar as adaptações revisadas e verificar acesso aos provedores | Commit/push autorizados somente em feature/hospedagem; três painéis sem login, provisionamento aguarda usuário. |
+| Assumir configuração no computador | IA-36 | Usuário autenticou contas, criou projeto e pediu execução direta | Bucket real criado, Render preparado, correção para chave sb_secret e 72 testes; credenciais/deploy finais pendentes. |
 
 ---
 
@@ -1694,3 +1695,53 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
   Não solicitar senha no chat nem declarar o sistema publicado sem verificar URL
   e fluxos reais. O resultado Git é conferido após os comandos, sem inserir o
   hash do próprio commit neste arquivo.
+
+### Registro IA-36 — Configuração assistida dos provedores e chave Supabase atual
+
+- **Data de referência da etapa:** 2026-12-08.
+- **Prompts do estudante, transcritos sem correção:**
+  > ja realizei os logins nos sites, consegue continuar ou preciso fazer mais alguma coisa?
+
+  > VERSEL ESCOLHO FRONT OU BACKEND
+
+  > ACESSE MEU PC E FAÇA VOCE, NAO ENTENDE BEM
+- **Escopo:** assumir configuração pelos painéis, mantendo alterações de código
+  e publicações exclusivamente em feature/hospedagem. Não fazer merge na main
+  ou alterar a tag. Mantida autoria Wendell/coautoria Rafael.
+- **Estado observado:** usuário autenticado nos três serviços; criou projeto
+  Supabase qvibokxntsfbldadvpjk, organização ljmwwcvzupfdshlswael, região us-east-1.
+  Senha do banco não foi fornecida nem lida de gerenciador de senhas. Origem
+  pública do projeto conhecida, Session pooler aws-2-us-east-1.pooler.supabase.com:5432.
+- **Computador:** usado Chrome pela habilidade computer-use. Host de navegador
+  dedicado indisponível. UIA por vezes mostrava foco/posições antigos; entradas
+  foram conferidas por screenshots e valores posteriores. Uma tentativa de
+  setValue travou; não repetida às cegas. Nenhum terminal ou password manager
+  foi automatizado pela interface; interceptação de entrada humana exigiu
+  nova leitura do estado antes de continuar.
+- **Supabase Storage:** criado bucket imagens, leitura pública para capas/fotos,
+  tamanho máximo 5 MB e tipos image/jpeg, image/png, image/webp; sem políticas
+  públicas de escrita. Criação confirmada pela listagem do bucket no painel.
+- **Render:** concluída pergunta de apresentação inicial (Codex/AI agent);
+  repositório já conectado pelo usuário. Formulário preparado com nome
+  ferramentacompartilhada-api, Node, feature/hospedagem, root backend, build/start
+  do projeto, plano Free em lugar do padrão pago, health /api/health/db,
+  auto-deploy Off e NODE_VERSION/NODE_ENV/HOST/TRUST_PROXY_HOPS/UPLOAD_STORAGE.
+  Nenhuma contratação paga ou deploy com ambiente incompleto.
+- **Vercel:** usuário já havia selecionado frontend e Vite, porém importação
+  apontava para main. Tentativa de URL com feature/hospedagem foi interpretada
+  como branch feature/pasta hospedagem; encoding da barra ficou literal na UI.
+  Não fazer deploy dessas referências ambíguas. Preparada URL de importação
+  pelo commit exato da feature, com produção/Branch Tracking a conferir depois.
+- **Correção necessária:** painel informa transição das chaves antigas. A
+  documentação oficial recomenda sb_secret, que não é JWT e deve ser enviada
+  em apikey, sem Authorization Bearer. Provider agora aceita SUPABASE_SECRET_KEY
+  preferencial e conserva SUPABASE_SERVICE_ROLE_KEY como fallback. Template
+  Render/exemplo e guias atualizados; Cache-Control de upload padronizado.
+- **Verificação:** suíte completa com 72 testes aprovados. Caso novo verifica
+  preferência da chave, ausência de Bearer e compatibilidade anterior; testes
+  de integração simulam novo formato em fotos/capas. Sem dependência/migração
+  nova; frontend não mudou desde o último build. Chaves reais não foram
+  versionadas, expostas no chat ou enviadas ao frontend.
+- **Limites:** bucket criado e configuração preparada não equivalem a sistema
+  hospedado. Restam credenciais de conexão, migrations remotas, criação/deploy
+  efetivo da API/frontend e testes reais de TLS, login, uploads e persistência.
