@@ -9,11 +9,13 @@ Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de f
 para Vercel, Render e Supabase estão sendo feitas somente em `feature/hospedagem`;
 configuração e testes locais não significam implantação pública concluída.
 As adaptações iniciais foram publicadas como `ba9585b` em `feature/hospedagem`
-(IA-35). No IA-36, as sessões foram autenticadas, o projeto Supabase criado pelo
-usuário e o bucket `imagens` configurado. API e frontend ainda não estão publicados;
-os formulários e credenciais continuam em preparação.
+(IA-35). No IA-37, a API ficou online em
+https://ferramentacompartilhada-api.onrender.com e `/api/health/db` confirmou
+PostgreSQL. Seis migrações aplicadas no Supabase; bucket `imagens` configurado.
+O frontend na Vercel ainda aguarda validação após corrigir a referência ao segredo
+do proxy. Não considerar a hospedagem completa antes de testar a interface pública.
 Consulte [Hospedagem na nuvem](#hospedagem-na-nuvem) e os registros IA-33/34 em
-[DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md). Credenciais e serviços externos ainda precisam ser configurados.
+[DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md). Os valores das credenciais ficam somente nos provedores.
 
 ## Objetivo
 

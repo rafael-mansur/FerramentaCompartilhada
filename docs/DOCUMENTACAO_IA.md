@@ -1745,3 +1745,42 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
 - **Limites:** bucket criado e configuração preparada não equivalem a sistema
   hospedado. Restam credenciais de conexão, migrations remotas, criação/deploy
   efetivo da API/frontend e testes reais de TLS, login, uploads e persistência.
+
+### Registro IA-37 — Implantação da API e correção do proxy de produção
+
+- **Data de referência:** 2026-12-08.
+- **Prompts do estudante, transcritos sem correção:**
+  > PRONTO, AUTORIZO
+
+  > CONTINUAR
+
+  > PODE CONTINUAR
+- **Autorização:** usuário preencheu diretamente no Render a senha do banco e
+  a senha administrativa de nuvem; autorizou configurar chave privada Supabase
+  no Render e chave de comunicação Render/Vercel. Valores não versionados.
+  Permanece autorização de publicar somente feature/hospedagem com Wendell autor,
+  Rafael coautor/committer, sem merge/force ou alteração da main/tag.
+- **Render:** criado serviço srv-dcca9dom7kps73er0svg, nome
+  ferramentacompartilhada-api, Free/Oregon, backend/Node 24, branch feature/hospedagem,
+  build e start:cloud do projeto, health/db, deploy automático Off. Variáveis
+  preenchidas pelos painéis; senha temporária foi substituída pela URL codificada.
+- **Banco:** seis migrações aplicadas com sucesso no Supabase. Primeira inicialização
+  falhou no bootstrap administrativo. Configurado DATABASE_SSL_CA com certificado
+  público oficial indicado pelo painel, sem reduzir TLS. Segundo deploy ficou Live;
+  https://ferramentacompartilhada-api.onrender.com/api/health/db retornou status ok
+  e banco PostgreSQL. Nenhum seed, reset ou importação dos dados locais.
+- **Vercel:** projeto ferramenta-compartilhada criado. Produção foi configurada
+  para feature/hospedagem. Criação manual de deployment reconheceu branch,
+  Production e commit b61be32, evitando depender da URL de importação com barra.
+  Deploy falhou com validação do args em routes[1].transforms[0].
+- **Correção:** transform usa args '$API_PROXY_SECRET' e env ['API_PROXY_SECRET'],
+  conforme formato emitido pelo pacote oficial @vercel/config. Resolve a variável
+  na plataforma sem serializar a chave no config. Pacote instalado para inspeção
+  e removido; nenhuma nova dependência mantida. Teste de hospedagem reforçado.
+- **Verificação:** dez testes de hospedagem aprovados, zero falhas. Suíte completa
+  anterior com 72 aprovados. Bootstrap e health/db reais passaram no Render;
+  frontend, login/cookies, upload e persistência ainda aguardam validação.
+- **Documentação:** cada Markdown registra seu papel: contexto/regras no AGENTS,
+  operação no README, arquitetura na mestre, evidências/limites em TESTES e
+  prompts/decisões neste histórico. Sessão de computador teve uma interrupção
+  automática por identificação incerta da URL; retomada após pedido do usuário.

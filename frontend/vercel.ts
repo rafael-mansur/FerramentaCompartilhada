@@ -20,7 +20,8 @@ export const config = {
     {
       src: '/api/(.*)', dest: `${backend.origin}/api/$1`,
       headers: { 'Cache-Control': 'no-store', 'x-vercel-enable-rewrite-caching': '0' },
-      transforms: [{ type: 'request.headers', op: 'set', target: { key: 'x-fc-proxy-secret' }, args: segredo }],
+      // Referência resolvida pela Vercel; não serializar o valor do segredo no config.
+      transforms: [{ type: 'request.headers', op: 'set', target: { key: 'x-fc-proxy-secret' }, args: '$API_PROXY_SECRET', env: ['API_PROXY_SECRET'] }],
     },
     { src: '/uploads/(.*)', dest: `${backend.origin}/uploads/$1` },
     { handle: 'filesystem' },

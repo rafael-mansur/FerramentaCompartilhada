@@ -1,5 +1,22 @@
 # Verificação atual — 08/12/2026
 
+## Implantação real da API e correção do proxy Vercel — IA-37
+
+- Render serviço ferramentacompartilhada-api em estado Live, commit b61be32,
+  branch feature/hospedagem, plano Free. GET público `/api/health/db` retornou
+  `{"status":"ok","banco":"PostgreSQL"}`. Seis migrações aplicadas sem reset/seed.
+- Primeira inicialização falhou no bootstrap; após configurar DATABASE_SSL_CA
+  com certificado oficial Supabase Root 2021, iniciou com TLS verificado.
+- Vercel reconheceu feature/hospedagem/b61be32 como Production. Deploy falhou
+  com `routes[1].transforms[0] missing required property args`. Correção usa
+  referência nativa à variável de ambiente, sem serializar o valor do segredo.
+- `node --env-file=.env --test test/hospedagem.test.js`: 10 testes aprovados,
+  zero falhas; teste do config agora verifica referência/env e ausência do segredo.
+  Suíte completa anterior: 72 aprovados. Sem alteração de rotas da API ou banco.
+- Pacote oficial @vercel/config foi consultado para confirmar o formato nativo;
+  instalação de inspeção removida. Nenhuma dependência nova mantida.
+- Pendente: validar novo deploy Vercel, login/cookies, imagens e persistência real.
+
 ## Configuração real dos provedores e chave Supabase atual — IA-36
 
 - `npm.cmd test` no backend: **72 testes aprovados, zero falhas**. Mantidos os

@@ -3,7 +3,7 @@
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
 **Versão:** 1.9 — adaptação para Vercel, Render e Supabase  
 **Atualização:** 08/12/2026  
-**Situação atual:** main e tag preservadas em 3904b50, com Wendell-Aurelio como autor e Rafael como coautor. Adaptações iniciais publicadas como ba9585b somente em feature/hospedagem. IA-36 registra sessões autenticadas, projeto Supabase criado pelo usuário e bucket imagens configurado. Formulários Render/Vercel preparados; API/frontend ainda sem deploy validado. Ajustada integração para chave Supabase atual, mantendo suporte legado. Seções 20–24 descrevem funcionalidades/arquitetura; TESTES.md contém resultados atuais.  
+**Situação atual:** main e tag preservadas em 3904b50. Trabalho exclusivo em feature/hospedagem, autoria Wendell/coautoria Rafael. IA-37: API online no Render, seis migrações no Supabase e health/db aprovado. Certificado oficial configurado para TLS verificado. Projeto Vercel criado, produção acompanha a feature; frontend aguarda novo deploy após corrigir a referência ao segredo no transform. Seções 20–24 descrevem funcionalidades/arquitetura; TESTES.md contém resultados e limites.
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
 
@@ -1261,7 +1261,8 @@ Navegador HTTPS
 
 - Vercel: frontend/vercel.ts, Root Directory frontend. BACKEND_URL é uma origem
   HTTPS, sem /api, e API_PROXY_SECRET tem pelo menos 32 caracteres. Rotas nativas
-  injetam o segredo apenas no upstream; ele não integra o bundle React.
+  injetam o segredo apenas no upstream; ele não integra o bundle React. O transform
+  usa args '$API_PROXY_SECRET' e env ['API_PROXY_SECRET'], resolvidos pela Vercel.
 - Render: render.yaml aponta explicitamente para feature/hospedagem, root backend,
   Node 24, plano free e deploy automático desligado. API usa HOST=0.0.0.0 e PORT
   da plataforma. Build instala dependências pelo lockfile e gera Prisma.
@@ -1311,7 +1312,15 @@ Bearer. SUPABASE_SERVICE_ROLE_KEY fica como fallback de compatibilidade.
 Nenhuma chave real é enviada ao frontend ou versionada. O bucket `imagens` foi
 criado no projeto qvibokxntsfbldadvpjk, região us-east-1, com leitura pública,
 tipos JPG/PNG/WebP e limite de 5 MB. Não há políticas públicas de escrita.
-Não foram importados dados locais ou executadas migrations no projeto remoto.
+Na etapa IA-36 não houve migração remota. No IA-37 foram aplicadas as seis
+migrations sem seed/reset/importação; dados locais permanecem preservados.
+
+**Implantação IA-37:** API online em https://ferramentacompartilhada-api.onrender.com,
+com health/db aprovado. PrismaPg exigiu configurar DATABASE_SSL_CA com o certificado
+público oficial Supabase Root 2021; validação de certificado e hostname mantidas.
+Vercel ferramenta-compartilhada criada, produção ligada a feature/hospedagem.
+Primeiro deploy rejeitou args do transform; correção referencia a variável pela
+plataforma em vez de serializar seu valor. Frontend e upload público ainda pendentes.
 
 ### 24.4 Verificação e pendências
 

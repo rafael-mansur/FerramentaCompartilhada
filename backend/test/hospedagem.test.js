@@ -128,6 +128,9 @@ test('Vercel encaminha API/uploads ao backend HTTPS e falha sem BACKEND_URL', ()
   const config = JSON.parse(resultado.stdout);
   assert.deepEqual(config.routes.filter(r => r.dest).map(r => r.dest), ['https://api.example.test/api/$1', 'https://api.example.test/uploads/$1']);
   assert.equal(config.framework, 'vite');
+  const proxy = config.routes.find(r => r.src === '/api/(.*)');
+  assert.deepEqual(proxy.transforms, [{ type: 'request.headers', op: 'set', target: { key: 'x-fc-proxy-secret' }, args: '$API_PROXY_SECRET', env: ['API_PROXY_SECRET'] }]);
+  assert.equal(resultado.stdout.includes(envNuvem.API_PROXY_SECRET), false);
   for (const valor of ['', 'http://api.example.test', 'https://api.example.test/api']) {
     const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: { ...process.env, BACKEND_URL: valor }, encoding: 'utf8' });
     assert.notEqual(r.status, 0); assert.match(r.stderr, /BACKEND_URL/);
