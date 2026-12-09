@@ -5,6 +5,13 @@
 FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de ferramentas.
 
 ## Estado atual — 08/12/2026
+- IA-39: esta branch main conserva o código local de 3904b50 e recebe apenas atualização dos seis Markdown por pedido explícito. Não copiar código de hospedagem, fazer merge, reset, alterar tag ou publicar sem autorização.
+- Ambiente público: https://ferramenta-compartilhada.vercel.app/, implantado a partir de feature/hospedagem. Configuração Vercel/Render, sexta migração RLS e testes de nuvem pertencem somente à feature; esta main tem cinco migrações e 59 testes históricos.
+- Banco Docker local preservado, independente do Supabase. Última consulta no computador: 4 usuários, 6 ferramentas e 11 reservas, serviços locais HTTP 200; realizada com a feature ativa, sem novo ensaio da main.
+- Tag backup-pre-hospedagem-2026-12-08 intocada em 3904b50f3119b306d90d694e6c559f44c228e4e3. Commits documentais posteriores não mudam o código dessa base nem equivalem a backup de banco/.env/uploads.
+- O pedido de atualizar nas duas branches autoriza commits locais somente de Markdown. Manter Wendell-Aurelio autor e Rafael coautor/committer conforme preferência vigente; não executar push nesta etapa.
+- Site/login administrativo/sessão após reload verificados na nuvem; upload e fluxo completo pendentes. Correção da senha administrativa foi orientada e ainda não confirmada; não registrar valores nos documentos.
+
 - Evolução autorizada para sistema funcional: cadastro e login reais substituem perfis demo.
 - Cadastro exige nome, e-mail único, telefone e senha (8–100 caracteres); interface informa somente o mínimo de 8.
 - Todas as rotas do marketplace exigem sessão; identidade vem do cookie, nunca de header/ID enviado pelo cliente.
@@ -20,7 +27,7 @@ FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de fer
 - Notificações pessoais: reservas, avaliações, decisões/advertências e suspensões; leitura individual/todas, paginação e atualização a cada 30 segundos/foco. Sempre filtrar pelo usuário da sessão.
 - Administrador local: e-mail admin@adm.com; senha somente em ADMIN_PASSWORD no backend/.env ignorado. Não copiar senha funcional para código, exemplos ou documentação. Configure com npm.cmd run admin:configure; não promover automaticamente conta comum com o mesmo e-mail.
 - IA-32 autoriza consolidar todas as melhorias locais e os cinco Markdown em um novo commit: Wendell-Aurelio <aureliowendell69@gmail.com> como autor e Rafael <rafaelmansur340@gmail.com> como coautor explícito via Co-authored-by. Manter Rafael como committer, sem alterar configuração global ou histórico anterior.
-- Preparar o commit local para envio; esta solicitação não inclui executar push. O último envio confirmado continua sendo 0146f6a; conferir novamente o remoto antes de publicar.
+- Histórico IA-32 concluído: versão funcional publicada em 3904b50. IA-39 atualiza somente documentação nas duas branches; novo push não solicitado.
 - Consulte as seções 20–23 da documentação-mestre para a evolução atual; referências antigas a administrador adiado são históricas.
 
 ## Documentação
@@ -28,6 +35,8 @@ FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de fer
 - Consulte DOCUMENTACAO_IA.md para conhecer as decisões anteriores e o histórico de utilização da IA.
 - Na documentação-mestre, use o cabeçalho e a seção 18.0 como retomada atual; não execute instruções de checkpoints históricos como tarefas novas.
 - Consulte TESTES.md para resultados, limites e checklist de validação manual, nesta pasta docs. Requisitos e arquitetura permanecem na documentação-mestre.
+
+- Consulte [UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>) para a evolução global. A seção de hospedagem descreve a feature, não código incorporado à main.
 
 ## Tecnologias obrigatórias
 - Node.js 24 + Express

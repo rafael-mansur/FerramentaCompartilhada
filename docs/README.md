@@ -3,14 +3,91 @@
 
 Plataforma web de economia colaborativa para aluguel e empréstimo gratuito de ferramentas entre vizinhos.
 
-**Atualização local: 08/12/2026.** Login/cadastro foram publicados no commit
-`0146f6a`, com autoria de **Wendell-Aurelio**. **Perfil, avaliações, denúncias,
-administração e notificações** estão implementados e testados localmente.
-A consolidação autorizada no IA-32 reúne essas melhorias e os cinco Markdown
-no commit `feat: adiciona perfil, avaliacoes, moderacao e notificacoes`, com
-**Wendell-Aurelio como autor e Rafael como coautor explícito**. O commit fica
-local, preparado para envio; o GitHub permanece em `0146f6a` até novo push.
-Prompts e decisões: registros IA-24 a IA-32 de [DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md).
+**Atualização: 08/12/2026.** O projeto possui uma versão local e uma versão
+hospedada. A `main` mantém o código anterior à hospedagem, cuja base `3904b50`
+está protegida pela tag `backup-pre-hospedagem-2026-12-08`. As adaptações de nuvem
+estão exclusivamente em `feature/hospedagem`, sem merge na `main`. No IA-39,
+foi autorizada a atualização somente dos Markdown nas duas branches, com um
+commit documental em cada uma; isso não incorpora código de hospedagem na `main`.
+
+**Acessar a versão hospedada: [FerramentaCompartilhada](https://ferramenta-compartilhada.vercel.app/).**
+
+**Escopo desta branch (`main`):** código local anterior às adaptações de nuvem,
+mantido sem alterações funcionais desde `3904b50`. As informações da hospedagem
+descrevem a implantação de `feature/hospedagem`; seus arquivos de configuração,
+sexta migração e testes adicionais não foram incorporados nesta branch.
+
+## Versão local e versão hospedada
+
+| Aspecto | Local, no computador | Hospedada, pela internet |
+|---|---|---|
+| Interface | [http://127.0.0.1:5173/](http://127.0.0.1:5173/) | [https://ferramenta-compartilhada.vercel.app/](https://ferramenta-compartilhada.vercel.app/) |
+| Backend | Express em `127.0.0.1:3000` | Express no Render, acessado pelo proxy da Vercel |
+| Banco | PostgreSQL 16 no Docker, volume `postgres_data` | PostgreSQL no Supabase |
+| Fotos e capas | Pasta local `backend/uploads/` | Supabase Storage, bucket `imagens` |
+| Inicialização | Docker + backend + frontend em execução | Abrir o link público; não exige iniciar serviços no computador |
+| Contas e registros | Dados locais anteriores preservados; Ana/Bruno disponíveis conforme seed local | Banco novo, iniciado com administrador; cadastros posteriores pertencem à nuvem |
+
+Os bancos são **independentes e não sincronizam automaticamente**. A implantação
+não apagou o banco local nem copiou seus usuários, anúncios, reservas ou fotos.
+Uma conta criada no ambiente local não passa a existir no site hospedado.
+Na última conferência local, havia **4 usuários, 6 ferramentas e 11 reservas**;
+backend, frontend e conexão com PostgreSQL responderam normalmente.
+
+Este README corresponde à branch `main`. A última conferência dos serviços no computador usou a pasta principal em `feature/hospedagem`; não foi um novo ensaio do código da main. Branches guardam código; banco, `.env` e uploads exigem preservação própria.
+
+Na última verificação da nuvem, a Vercel marcou o frontend como Ready no commit
+`7db2859`; a API no Render ficou Live em `b61be32`. Login administrativo, sessão
+após recarregar, consulta de usuários e notificações foram verificados. O teste
+de upload foi interrompido no seletor de arquivos e **não está aprovado**; fluxo
+completo e persistência após redeploy continuam pendentes em [TESTES.md](TESTES.md).
+
+### Abrir a versão hospedada
+
+1. Acesse o [site público](https://ferramenta-compartilhada.vercel.app/).
+2. Use **Cadastre-se** para criar uma conta comum ou entre com uma conta já
+   cadastrada nesse ambiente. Não há seletor de perfis de demonstração.
+3. Após entrar, use catálogo, anúncios, reservas, perfil e notificações.
+   Administração aparece apenas para contas com papel ADMIN.
+
+O administrador usa `admin@adm.com`, com senha particular definida para a nuvem.
+Senhas não são publicadas nos documentos. A correção da senha administrativa
+após um incidente de entrada foi orientada ao responsável, sem confirmação de
+conclusão; não há recuperação de senha por e-mail implementada.
+No plano gratuito, a API pode demorar a responder após inatividade.
+
+### Iniciar a instalação local já configurada
+
+Abra o Docker Desktop. Em um PowerShell, inicie o banco:
+
+```powershell
+cd C:\FerramentaCompartilhada
+$dockerExePath = Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\resources\bin\docker.exe'
+& $dockerExePath compose up -d
+```
+
+Em outro terminal, inicie o backend:
+
+```powershell
+cd C:\FerramentaCompartilhada\backend
+npm.cmd run dev
+```
+
+Em um terceiro terminal, inicie o frontend:
+
+```powershell
+cd C:\FerramentaCompartilhada\frontend
+npm.cmd run dev
+```
+
+Abra [a interface local](http://127.0.0.1:5173/). Se os serviços já estiverem
+rodando, apenas abra o endereço. Não é necessário rodar seed, reset ou recriar
+o banco para voltar a usar o sistema. Para primeira instalação, siga as seções
+de PostgreSQL, API e frontend abaixo, preservando arquivos `.env` existentes.
+
+Consulte [o histórico de upgrades](<UPGRADES DO PROJETO.md>) para a evolução desde
+o MVP com demonstrações e [Hospedagem na nuvem](#hospedagem-na-nuvem) para operação
+dos provedores. Prompts e decisões estão em [DOCUMENTACAO_IA.md](DOCUMENTACAO_IA.md).
 
 ## Objetivo
 
@@ -637,6 +714,28 @@ SMS ou notificações retroativas de eventos anteriores à implantação.
 Migração `20261208200000_administracao_notificacoes` já aplicada localmente,
 preservando contas, reservas, avaliações e denúncia existentes. Não precisa reset/seed.
 
+## Hospedagem na nuvem
+
+A implantação pública usa a branch **feature/hospedagem**:
+[abrir o sistema](https://ferramenta-compartilhada.vercel.app/).
+
+Frontend na Vercel, API no Render e PostgreSQL/imagens no Supabase. O banco da
+nuvem é independente do Docker local; contas e registros locais não foram
+importados ou apagados. A base local desta main possui cinco migrações e os
+59 testes registrados antes da hospedagem. Os 72 testes e a sexta migração de
+RLS pertencem à feature; não foram adicionados ao código desta branch.
+
+Para manutenção da nuvem, consulte o
+[README da feature no GitHub](https://github.com/rafael-mansur/FerramentaCompartilhada/blob/feature/hospedagem/docs/README.md).
+A configuração Vercel/Render e o comando start:cloud existem somente nessa branch.
+O link acima reflete o conteúdo já publicado; os commits documentais IA-39 são
+locais até autorização de envio.
+
+A última verificação confirmou frontend Ready, API Live, login administrativo e
+sessão após recarregar. Upload real, fluxo completo e persistência após redeploy
+continuam pendentes. Para desenvolvimento local nesta branch, use os comandos
+de Docker, API e Vite deste README; não substitua o .env local pela conexão Supabase.
+
 ## Documentação
 
 | Arquivo | Função |
@@ -646,6 +745,7 @@ preservando contas, reservas, avaliações e denúncia existentes. Não precisa 
 | [Registro de uso da IA](DOCUMENTACAO_IA.md) | Prompts reais, iterações, erros, correções e critérios de aceitação técnica. |
 | [Testes](TESTES.md) | Resultados e limites da verificação; validações manuais pendentes. |
 | [AGENTS.md](AGENTS.md) | Orientar agentes que forem trabalhar nos arquivos. |
+| [UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>) | Evolução global do projeto e indicação das melhorias de nuvem presentes somente na feature. |
 
 Evite manter cópias divergentes dos requisitos: a documentação-mestre é a
 referência do produto. Consulte sua seção 19 para ligar requisitos ao código e

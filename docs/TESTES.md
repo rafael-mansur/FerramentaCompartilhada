@@ -1,6 +1,32 @@
 # Verificação atual — 08/12/2026
 
-## Preparação do commit de perfil, reputação e administração — IA-32
+## Documentação nas duas branches — IA-39
+
+Esta main mantém o código de 3904b50: cinco migrações, última suíte completa com
+59 testes aprovados e build registrado antes da hospedagem. Nenhuma suíte foi
+repetida por causa desta alteração somente documental.
+
+A hospedagem em https://ferramenta-compartilhada.vercel.app/ pertence à
+feature/hospedagem. Seus 72 testes, sexta migração, configuração Vercel/Render e
+verificações adicionais não devem ser tratados como execução da suíte desta main.
+
+Evidências compartilhadas como contexto: frontend hospedado Ready, API Live,
+health/db, login administrativo, sessão após reload e consultas básicas aprovados.
+Upload real e fluxo completo ainda pendentes. Correção da senha administrativa
+orientada, sem confirmação posterior; valores de credenciais não documentados.
+
+Na última consulta local, Docker saudável com 4 usuários, 6 ferramentas e
+11 reservas; API 3000 e frontend 5173 HTTP 200. Foi usada a pasta principal na
+feature; não houve novo teste funcional da main ou alteração dos dados.
+
+IA-39 registra commits apenas dos seis Markdown nas duas branches, sem merge/push.
+Comparação de arquivos fora de docs confirmou código idêntico aos commits-base;
+tag original preservada. Seis Markdown e 26 links locais válidos nesta main;
+feature com 29 links válidos. Diff revisado, sem substituir teste funcional.
+
+Os blocos abaixo são históricos e preservam as evidências de cada etapa.
+
+## Histórico — preparação do commit de perfil, reputação e administração — IA-32
 
 Os cinco Markdown foram conciliados com a implementação: execução/uso no
 README, requisitos/modelos/rastreabilidade na documentação-mestre, instruções
@@ -23,7 +49,7 @@ e gerados permanecem ignorados. A busca nos arquivos preparados não encontrou
 as senhas funcionais locais nem padrões de chaves privadas/tokens. Quebras de
 linha de dois espaços intencionais nos Markdown foram preservadas.
 
-## Administração e notificações — resultado mais recente
+## Administração e notificações — último resultado funcional desta main (IA-31)
 
 - `backend`: `npm.cmd test` → **59 testes aprovados, zero falhas**: 12 de
   administração/notificações e 47 anteriores. Build React aprovado.

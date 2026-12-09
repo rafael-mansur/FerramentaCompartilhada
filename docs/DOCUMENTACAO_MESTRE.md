@@ -1,9 +1,9 @@
 # FerramentaCompartilhada — Documentação-mestre do projeto
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
-**Versão:** 1.8 — consolidação funcional e preparação do commit em coautoria  
+**Versão:** 1.9 — documentação da base local e referência à hospedagem
 **Atualização:** 08/12/2026  
-**Situação atual:** login/cadastro publicados em main no commit 0146f6a de Wendell-Aurelio. Perfil, reputação, denúncias, administração e notificações implementados localmente. Migrações aplicadas; 59 testes aprovados e build concluído. Conta administrativa solicitada criada; dados originais preservados (3 usuários comuns, 5 categorias, 6 anúncios, 11 reservas, 2 avaliações de pessoas, 1 de anúncio e 1 denúncia), acrescidos de um administrador. Seções 20–23 descrevem as funcionalidades. IA-32 autoriza a consolidação em commit local com Wendell como autor e Rafael como coautor explícito; envio remoto ainda pendente.  
+**Situação atual:** esta main mantém o código local de 3904b50, cinco migrações e 59 testes históricos. IA-39 autoriza somente Markdown nas duas branches, sem merge/push. Site https://ferramenta-compartilhada.vercel.app/ usa feature/hospedagem, com adaptações próprias; bancos local/Supabase independentes. Tag de segurança intocada. Evidências e limites em TESTES.md; evolução global em UPGRADES DO PROJETO.md.
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
 
@@ -839,15 +839,15 @@ como lista atual de tarefas.
 |---|---|
 | Revisão manual da interface e código | Dupla executa o checklist de TESTES.md e registra cenário, data, resultado e correções. |
 | Responsáveis e contribuições | Informar nomes e atividades efetivas de cada integrante; a divisão da seção 13.1 é proposta. |
-| Git/GitHub | Último envio confirmado em main: 0146f6a (IA-28), também conferido por ls-remote no IA-32. Novo commit local autorizado com Wendell como autor e Rafael como coautor explícito; push pendente. |
+| Git/GitHub | Código da main preservado em relação a 3904b50; tag fixa nesse commit. IA-39 autoriza commits somente documentais nas duas branches, sem merge/push. |
 | Kanban | Organizar tarefas reais e evidências do quadro; não simular datas nem um histórico que não ocorreu. |
 | Ensaio e persistência completa | Executar roteiro com reserva e reiniciar todos os processos sem remover volume; registrar resultado. |
 | Edital/prazo | PDF original não localizado no projeto; conferir os requisitos oficiais e a orientação atual com o professor. |
 
 Em 08/12/2026 o estudante reviu essa decisão e autorizou cadastro e login reais.
-A implementação atual está nas seções 20–23. Não recrie o seletor demo. A
-autorização IA-32 cobre consolidar as melhorias e documentos em commit local;
-publique no GitHub somente após autorização de envio.
+A implementação desta main está nas seções 20–23. Não recrie o seletor demo.
+A seção 24 documenta o contexto externo de hospedagem na feature. IA-39 autoriza
+commits documentais nas duas branches; não executar merge ou novo push.
 
 **Histórico abaixo:** plano inicial anterior à implementação, preservado para
 entender o processo. A retomada atual é a subseção 18.0.
@@ -1234,3 +1234,33 @@ reativação e concorrência. Build/schema/geração/migração aprovados. Admin
 autenticou e acessou usuários, denúncias e notificações via proxy do frontend;
 nenhuma decisão foi aplicada aos registros reais durante a verificação.
 Revisão visual completa do painel, formulários e celular permanece pendente.
+
+## 24. Ambientes local e hospedado — escopo documental da main
+
+Esta branch preserva a aplicação local anterior à adaptação de nuvem. O pedido
+IA-39 autoriza registrar informação atual nos Markdown, sem incorporar os arquivos
+de hospedagem nem alterar código, banco, dependências ou migrações.
+
+| Ambiente | Componentes | Alcance nesta branch |
+|---|---|---|
+| Local | React/Vite 5173, Express 3000, PostgreSQL 16 Docker, uploads em disco | Código implementado na main; cinco migrações e 59 testes históricos |
+| Hospedado | Vercel, Render, Supabase PostgreSQL/Storage | Implantação da feature/hospedagem; arquitetura descrita como contexto externo |
+
+Site público: https://ferramenta-compartilhada.vercel.app/. Última observação:
+frontend Ready em 7db2859, backend Live em b61be32, health/db aprovado e login
+administrativo/sessão após reload verificados. Upload e fluxo completo continuam
+pendentes; não atribuir os 72 testes da feature à suíte desta main.
+
+O Supabase recebeu estrutura nova e administrador, sem seed/importação dos
+registros locais. Não há sincronização entre ambientes. Última consulta Docker:
+4 usuários, 6 ferramentas e 11 reservas, serviços HTTP 200; essa consulta foi
+feita a partir da pasta principal com feature/hospedagem ativa, sem novo ensaio
+da main. Nenhum banco foi resetado durante a hospedagem.
+
+Código original protegido pela tag backup-pre-hospedagem-2026-12-08 em 3904b50.
+Documentação pode avançar por pedido expresso, mantendo todo arquivo fora de
+docs idêntico à base. A tag não inclui .env, banco ou imagens locais.
+
+Consulte [README.md](README.md), [TESTES.md](TESTES.md) e o histórico global em
+[UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>). Para implementar nuvem,
+trabalhar na feature/hospedagem, sem interpretar este contexto como merge aprovado.

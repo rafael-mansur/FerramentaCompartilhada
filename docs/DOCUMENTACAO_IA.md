@@ -2,14 +2,19 @@
 
 **Projeto:** FerramentaCompartilhada  
 **Disciplina:** Laboratório de Programação — Ciência da Computação / UNIFACVEST  
-**Versão deste registro:** 1.6 — consolidação documental e commit em coautoria  
+**Versão deste registro:** 1.8 — histórico global na branch main
 **Atualizado em:** 08/12/2026  
 **Período documentado:** concepção, ambiente, implementação do MVP, melhorias solicitadas e revisão da documentação  
-**Status atual:** login/cadastro publicados em main no commit 0146f6a, autor Wendell-Aurelio (IA-28). Perfil/reputação (IA-29/30), administração e notificações (IA-31) implementados localmente; 59 testes aprovados e build concluído. Admin solicitado criado com senha somente no ambiente. Dados anteriores preservados; nenhuma penalidade fictícia em contas reais. IA-32 consolida os cinco Markdown e prepara o novo commit local com Wendell como autor e Rafael como coautor explícito. Push pendente; registros anteriores preservam o histórico real.
+**Status atual:** main conserva o código-base 3904b50 e a tag permanece nesse commit; feature/hospedagem publicada até 7db2859 na última conferência. Site https://ferramenta-compartilhada.vercel.app/ publicado; API Live, health/db, login e sessão após reload verificados. Bancos independentes; upload/fluxo completo pendentes. IA-39 autoriza documentação nas duas branches, com commits locais somente de Markdown, sem merge/push.
 
 > **LEIA PRIMEIRO — IMPORTANTE PARA OUTRAS IAs.** Este arquivo documenta como a IA foi usada: prompts, propostas, refinamentos, decisões e evidências. Não substitui a [documentação-mestre](DOCUMENTACAO_MESTRE.md). Todos os Markdown foram reunidos em docs por solicitação do estudante; referências à raiz em registros anteriores descrevem os caminhos usados na época. As seções iniciais e os Apêndices A–C são históricos; os registros IA-09 em diante relatam a implementação inspecionada/executada. O edital original em PDF é citado no histórico, mas não foi localizado nesta pasta. Não afirmar que ele foi conferido diretamente nesta revisão. Nunca confundir uma sugestão com uma ação executada ou um teste técnico com aprovação manual da dupla.
 
 ---
+
+> **Escopo desta cópia:** os registros de hospedagem relatam trabalho realizado
+> em feature/hospedagem. Esta main recebe apenas documentação no IA-39; conserva
+> código local, cinco migrações e os 59 testes históricos. Registros globais não
+> significam que arquivos ou testes da feature foram incorporados nesta branch.
 
 ## 1. Para que serve este documento
 
@@ -75,6 +80,13 @@ A tabela facilita localizar problema, iteração e decisão no formato do trabal
 | Avaliar pessoas/anúncios e denunciar usuários | IA-30 | Nota de anúncio separada da pessoa; denúncias privadas e administrador adiado | Três entidades, agregações reais, 47 testes e build aprovados; sem commit/push. |
 | Administrar usuários/denúncias e notificar | IA-31 | Admin autorizado, motivos obrigatórios, suspensão/reativação e notificações transacionais | Provisionamento local, permissões na API, 59 testes e build aprovados; sem commit/push. |
 | Consolidar documentos e preparar commit com os dois autores | IA-32 | Atualizar cada Markdown conforme sua função e preparar todas as melhorias para envio | Revisão do estado atual, rastreabilidade RF-21–29, prompt registrado e commit local com autor Wendell e coautor Rafael; push pendente. |
+| Publicar versão funcional e preservar base antes da nuvem | IA-33 | Conferir Git, sincronizar sem sobrescrever, criar tag e branch com autorização de publicação separada | main, tag e feature/hospedagem confirmadas no commit 3904b50; arquivos/autoria preservados. |
+| Adaptar sistema para hospedagem | IA-34 | Todas as mudanças na nova branch; Vercel/Render/Supabase | Proxy autenticado, TLS, Storage, RLS, configuração e guia; 71 testes/build aprovados; sem deploy externo. |
+| Prosseguir para implantação | IA-35 | Publicar as adaptações revisadas e verificar acesso aos provedores | Commit/push autorizados somente em feature/hospedagem; três painéis sem login, provisionamento aguarda usuário. |
+| Assumir configuração no computador | IA-36 | Usuário autenticou contas, criou projeto e pediu execução direta | Bucket real criado, Render preparado, correção para chave sb_secret e 72 testes; credenciais/deploy finais pendentes. |
+| Implantar API e corrigir proxy Vercel | IA-37 | Certificado oficial configurado; transform passou a referenciar o segredo pelo ambiente | API Live e health/db aprovado; correção publicada como 7db2859 e 10 testes de hospedagem aprovados. |
+| Registrar publicação, ambientes independentes e upgrades | IA-38 | Conciliar evidências posteriores ao commit, esclarecer dados locais/nuvem e substituir estados atuais desatualizados | Site público e login/reload verificados; banco local preservado; cinco Markdown atualizados e histórico criado, sem novo envio Git. |
+| Atualizar documentação nas duas branches | IA-39 | Pedido amplia o alcance à main somente para Markdown; cópia de trabalho isolada preserva processos ativos | Commits documentais independentes, contexto/testes de cada branch preservados, sem merge/push ou alteração de tag. |
 
 ---
 
@@ -1540,3 +1552,317 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
   arquivos gerados ficam excluídos. A revisão visual completa e o envio remoto
   continuam pendentes. O hash final é conferido após a criação, sem editar
   novamente os documentos apenas para inserir o hash do próprio commit.
+
+### Registro IA-33 — Publicação, tag de segurança e branch de hospedagem
+
+- **Data:** 2026-12-08.
+- **Prompts do estudante:**
+  > pode enviar para o github
+
+  > Quero preparar o repositório FerramentaCompartilhada para uma nova etapa de desenvolvimento: hospedagem na nuvem.
+  >
+  > Antes de modificar qualquer arquivo do projeto, precisamos preservar integralmente a versão atual, que já está funcionando.
+  >
+  > **Sua tarefa é organizar o Git e o GitHub da seguinte forma:**
+  >
+  > 1. Examine o estado atual do repositório utilizando `git status`, `git branch -a`, `git log` e `git remote -v`.
+  > 2. Verifique se existem alterações locais ainda não registradas ou não publicadas. Caso existam, apresente-as antes de continuar e não as descarte.
+  > 3. Confirme que a branch `main` está sincronizada com o GitHub. Não sobrescreva alterações remotas.
+  > 4. Crie uma tag de segurança chamada `backup-pre-hospedagem-2026-12-08`, apontando para o commit atual e validado da `main`.
+  > 5. Publique essa tag no GitHub, após minha autorização.
+  > 6. Crie uma nova branch chamada `feature/hospedagem`, baseada na versão atual da `main`.
+  > 7. Publique a nova branch no GitHub, após minha autorização.
+  > 8. Selecione `feature/hospedagem` como branch ativa para as próximas implementações.
+  > 9. Confirme qual branch está ativa, os commits envolvidos e se a tag e a nova branch existem no repositório remoto.
+  >
+  > **Regras obrigatórias:**
+  >
+  > - Não modifique os arquivos do sistema nesta etapa.
+  > - Não apague arquivos, branches ou commits existentes.
+  > - Não utilize `git push --force`.
+  > - Não altere a autoria dos commits.
+  > - Não realize merge na `main`.
+  > - Não crie commits de alterações pendentes sem minha autorização.
+  > - Não execute comandos destrutivos para limpar o repositório.
+  > - Preserve todas as documentações existentes.
+  >
+  > **Resultado esperado:**
+  >
+  > Quero manter a `main` com a versão atual do FerramentaCompartilhada e utilizar exclusivamente `feature/hospedagem` para as adaptações de Vercel, Render e Supabase.
+  >
+  > Ao finalizar, explique o que foi feito, confirme que a versão atual está protegida e apresente os próximos passos para preparar a hospedagem.
+  >
+  > Não comece a configurar a hospedagem ainda.
+
+  > pode prosseguir
+- **Publicação da versão funcional:** commit
+  3904b50f3119b306d90d694e6c559f44c228e4e3 enviado e conferido por ls-remote.
+  Autor Wendell-Aurelio, coautor Rafael pelo trailer e committer Rafael,
+  conforme autorização IA-32. main ficou sincronizada, sem alterações pendentes.
+- **Proteção Git:** inspecionados status, branches, histórico e origin;
+  ausência dos nomes conferida no remoto. Criada tag anotada
+  backup-pre-hospedagem-2026-12-08, objeto
+  5beaafd7b408f143a56594e6f36bd2c03efa2ba5, apontando para o commit acima.
+  Criada/ativada feature/hospedagem a partir do mesmo commit.
+- **Autorização de publicação:** primeiro as referências locais foram preparadas;
+  após o prompt “pode prosseguir”, tag e branch foram publicadas em um push
+  atômico, sem force. Upstream origin/feature/hospedagem configurado. Conferidos
+  main remota, nova branch, objeto da tag e commit referenciado pela tag.
+- **Limites:** nenhum arquivo do sistema ou documentação foi alterado durante
+  a preparação Git; nenhum merge, novo commit ou alteração de autoria.
+  O registro documental desta etapa foi acrescentado depois, no IA-34.
+  Tag preserva somente arquivos versionados, não banco/.env/uploads.
+
+### Registro IA-34 — Adaptações para Vercel, Render e Supabase
+
+- **Data:** 2026-12-08.
+- **Prompt do estudante, transcrito sem correção:**
+  > perfeito, agora todas as alteracao serao feitas na branch nova criada certo? pode fazer as adaptacoes necessarias para realizar a hospedagem do sistema
+- **Escopo:** implementação local exclusivamente em feature/hospedagem,
+  preservando main/tag em 3904b50. Não foi solicitado novo commit/push ou
+  criação de serviços externos. Configuração real e deploy dependem dos painéis,
+  domínios e segredos de cada instalação.
+- **Inspeção/decisão:** Vite tinha somente proxy de desenvolvimento; backend
+  escutava localhost, validava Origin contra Host e gravava imagens em disco.
+  Adotado proxy Vercel → Render para preservar cookie no mesmo domínio;
+  PostgreSQL e imagens no Supabase. Login próprio permanece, sem migração
+  para Supabase Auth. Documentação oficial dos três serviços consultada.
+- **Backend:** configuração validada por ambiente, HOST de produção 0.0.0.0,
+  PORT da plataforma, origem pública exata, segredo de proxy com comparação
+  em tempo constante, IP encaminhado só após autenticar proxy, headers no-store
+  e proteção básica. Cookie Secure/HttpOnly/Strict preservado. Scrypt mantém
+  custo/formato, limitando a duas derivações simultâneas em produção para RAM.
+- **Banco:** DIRECT_URL opcional para CLI, DATABASE_URL para runtime, pool de
+  cinco conexões e TLS verificado em produção, CA opcional. Migração aditiva
+  20261208230000_protecao_data_api ativa RLS nas dez tabelas sem políticas
+  públicas, preservando acesso do proprietário usado pelo Prisma. Guia orienta
+  desativar Data API e usar Session pooler ou conexão direta apropriada.
+- **Imagens:** provider local preservado para desenvolvimento e Supabase
+  obrigatório em produção; REST com bytes/MIME, UUID, limite existente de 5 MB,
+  timeout e erros genéricos. Exclusão só no bucket/projeto configurado, após
+  conferir referências. Capas remotas são mantidas na edição sem arquivo novo;
+  testes cobrem falha sem substituir o registro por URL inválida.
+- **Implantação:** render.yaml define branch/root/build/start/health/variáveis,
+  plano free e deploy automático desligado. start:cloud valida, aplica migrations,
+  garante ADMIN sem trocar conta/senha existente e inicia API. Frontend/vercel.ts
+  usa rotas nativas com segredo apenas no upstream e cache desligado; build React
+  mantém API relativa. Produção tolera até 90 segundos por chamada sem retry.
+  Exemplo de ambiente e .gitignore atualizados sem tocar .env real.
+- **Documentação:** cinco Markdown revistos conforme a função de cada um.
+  README contém sequência de instalação na nuvem, tabela de variáveis,
+  limitações do plano free e validação/importação de dados; mestre registra
+  arquitetura e rastreabilidade; AGENTS delimita branch/segredos/permissões;
+  este registro preserva prompts/decisões; TESTES contém evidências e limites.
+- **Refinamentos/erros:** mover o SQL deixou pasta temporária vazia; Prisma
+  aplicou a migração válida e emitiu P3015 ao encontrar a pasta vazia. Removida
+  somente essa pasta criada nesta etapa; deploy/status subsequentes confirmaram
+  seis migrações, sem reset/resolve. Uma dependência oficial Vercel foi instalada
+  para helpers, mas trouxe três alertas transitivos de path-to-regexp; removida.
+  A configuração final usa rotas nativas, sem dependência nova ou alteração de
+  lockfiles. Auditoria final frontend zerada. Validação inicial de schema Vercel
+  precisou ajustar a ferramenta local para seu draft; configuração final passou.
+- **Verificações:** suíte final com 71 testes aprovados, build React concluído,
+  schema Prisma válido e seis migrações aplicadas no Docker local. Configuração
+  Vercel e Blueprint Render conferidos contra schemas oficiais. Comparação por
+  IDs/contagens/hashes preservou os nove modelos com registros: 4 usuários,
+  5 categorias, 6 anúncios, 11 reservas, 2 avaliações de pessoa, 1 de anúncio,
+  1 denúncia, 1 ação de moderação e 2 notificações. As últimas três contagens
+  refletem o estado existente antes desta etapa, não ações geradas pelo agente.
+- **Resultado/limites:** adaptações funcionais testadas localmente, sem novo
+  commit/push. Storage externo simulado em teste; serviços reais não criados,
+  credenciais reais não recebidas, dados/imagens não transferidos. TLS/cookies/
+  headers/IP, bucket e persistência após redeploy precisam de validação real.
+  Main e tag permanecem preservadas; documentação histórica não foi apagada.
+
+### Registro IA-35 — Publicação das adaptações e acesso aos provedores
+
+- **Data:** 2026-12-08.
+- **Prompt do estudante, transcrito sem correção:**
+  > pode prosseguir para deixar funcionando
+- **Autorização/contexto:** o retorno anterior informou que faltava publicar
+  as adaptações e configurar os serviços. O estudante autorizou prosseguir;
+  registrar/publicar somente feature/hospedagem, preservando main e tag e
+  mantendo Wendell como autor e Rafael como coautor/committer.
+- **Inspeção:** mesmos 29 arquivos da adaptação, diretório de trabalho na
+  branch correta, HEAD e origem ainda na base 3904b50. Nenhuma CLI/token ou
+  variável de hospedagem configurada foi encontrada; valores de .env não
+  foram exibidos. Os 71 testes/build já aprovados correspondem ao código atual;
+  a consolidação altera somente documentação e metadados Git.
+- **Acesso aos painéis:** via habilidade computer-use e Chrome nativo, abertos
+  Supabase Dashboard, Render Dashboard e Vercel Dashboard. Todos redirecionaram
+  às páginas de login. Navegador dedicado indisponível; leitura pelos controles
+  nativos. Nenhum login, cadastro de conta, aceite, permissão ou segredo foi
+  submetido. Foram deixadas abas para autenticação manual do usuário.
+- **Preparação Git:** validar arquivos/links/segredos, criar commit
+  `feat: prepara hospedagem em Vercel Render e Supabase`, com Wendell como autor
+  e Rafael no trailer Co-authored-by. Publicar somente feature/hospedagem,
+  sem force ou merge, e conferir seu hash no remoto e integridade de main/tag.
+- **Limite observado:** publicar código não provisiona os serviços. Implantação
+  real depende de autenticação do usuário nos três painéis, configuração do
+  projeto Supabase, acesso do provedor ao repositório e variáveis secretas.
+  Não solicitar senha no chat nem declarar o sistema publicado sem verificar URL
+  e fluxos reais. O resultado Git é conferido após os comandos, sem inserir o
+  hash do próprio commit neste arquivo.
+
+### Registro IA-36 — Configuração assistida dos provedores e chave Supabase atual
+
+- **Data de referência da etapa:** 2026-12-08.
+- **Prompts do estudante, transcritos sem correção:**
+  > ja realizei os logins nos sites, consegue continuar ou preciso fazer mais alguma coisa?
+
+  > VERSEL ESCOLHO FRONT OU BACKEND
+
+  > ACESSE MEU PC E FAÇA VOCE, NAO ENTENDE BEM
+- **Escopo:** assumir configuração pelos painéis, mantendo alterações de código
+  e publicações exclusivamente em feature/hospedagem. Não fazer merge na main
+  ou alterar a tag. Mantida autoria Wendell/coautoria Rafael.
+- **Estado observado:** usuário autenticado nos três serviços; criou projeto
+  Supabase qvibokxntsfbldadvpjk, organização ljmwwcvzupfdshlswael, região us-east-1.
+  Senha do banco não foi fornecida nem lida de gerenciador de senhas. Origem
+  pública do projeto conhecida, Session pooler aws-2-us-east-1.pooler.supabase.com:5432.
+- **Computador:** usado Chrome pela habilidade computer-use. Host de navegador
+  dedicado indisponível. UIA por vezes mostrava foco/posições antigos; entradas
+  foram conferidas por screenshots e valores posteriores. Uma tentativa de
+  setValue travou; não repetida às cegas. Nenhum terminal ou password manager
+  foi automatizado pela interface; interceptação de entrada humana exigiu
+  nova leitura do estado antes de continuar.
+- **Supabase Storage:** criado bucket imagens, leitura pública para capas/fotos,
+  tamanho máximo 5 MB e tipos image/jpeg, image/png, image/webp; sem políticas
+  públicas de escrita. Criação confirmada pela listagem do bucket no painel.
+- **Render:** concluída pergunta de apresentação inicial (Codex/AI agent);
+  repositório já conectado pelo usuário. Formulário preparado com nome
+  ferramentacompartilhada-api, Node, feature/hospedagem, root backend, build/start
+  do projeto, plano Free em lugar do padrão pago, health /api/health/db,
+  auto-deploy Off e NODE_VERSION/NODE_ENV/HOST/TRUST_PROXY_HOPS/UPLOAD_STORAGE.
+  Nenhuma contratação paga ou deploy com ambiente incompleto.
+- **Vercel:** usuário já havia selecionado frontend e Vite, porém importação
+  apontava para main. Tentativa de URL com feature/hospedagem foi interpretada
+  como branch feature/pasta hospedagem; encoding da barra ficou literal na UI.
+  Não fazer deploy dessas referências ambíguas. Preparada URL de importação
+  pelo commit exato da feature, com produção/Branch Tracking a conferir depois.
+- **Correção necessária:** painel informa transição das chaves antigas. A
+  documentação oficial recomenda sb_secret, que não é JWT e deve ser enviada
+  em apikey, sem Authorization Bearer. Provider agora aceita SUPABASE_SECRET_KEY
+  preferencial e conserva SUPABASE_SERVICE_ROLE_KEY como fallback. Template
+  Render/exemplo e guias atualizados; Cache-Control de upload padronizado.
+- **Verificação:** suíte completa com 72 testes aprovados. Caso novo verifica
+  preferência da chave, ausência de Bearer e compatibilidade anterior; testes
+  de integração simulam novo formato em fotos/capas. Sem dependência/migração
+  nova; frontend não mudou desde o último build. Chaves reais não foram
+  versionadas, expostas no chat ou enviadas ao frontend.
+- **Limites:** bucket criado e configuração preparada não equivalem a sistema
+  hospedado. Restam credenciais de conexão, migrations remotas, criação/deploy
+  efetivo da API/frontend e testes reais de TLS, login, uploads e persistência.
+
+### Registro IA-37 — Implantação da API e correção do proxy de produção
+
+- **Data de referência:** 2026-12-08.
+- **Prompts do estudante, transcritos sem correção:**
+  > PRONTO, AUTORIZO
+
+  > CONTINUAR
+
+  > PODE CONTINUAR
+- **Autorização:** usuário preencheu diretamente no Render a senha do banco e
+  a senha administrativa de nuvem; autorizou configurar chave privada Supabase
+  no Render e chave de comunicação Render/Vercel. Valores não versionados.
+  Permanece autorização de publicar somente feature/hospedagem com Wendell autor,
+  Rafael coautor/committer, sem merge/force ou alteração da main/tag.
+- **Render:** criado serviço srv-dcca9dom7kps73er0svg, nome
+  ferramentacompartilhada-api, Free/Oregon, backend/Node 24, branch feature/hospedagem,
+  build e start:cloud do projeto, health/db, deploy automático Off. Variáveis
+  preenchidas pelos painéis; senha temporária foi substituída pela URL codificada.
+- **Banco:** seis migrações aplicadas com sucesso no Supabase. Primeira inicialização
+  falhou no bootstrap administrativo. Configurado DATABASE_SSL_CA com certificado
+  público oficial indicado pelo painel, sem reduzir TLS. Segundo deploy ficou Live;
+  https://ferramentacompartilhada-api.onrender.com/api/health/db retornou status ok
+  e banco PostgreSQL. Nenhum seed, reset ou importação dos dados locais.
+- **Vercel:** projeto ferramenta-compartilhada criado. Produção foi configurada
+  para feature/hospedagem. Criação manual de deployment reconheceu branch,
+  Production e commit b61be32, evitando depender da URL de importação com barra.
+  Deploy falhou com validação do args em routes[1].transforms[0].
+- **Correção:** transform usa args '$API_PROXY_SECRET' e env ['API_PROXY_SECRET'],
+  conforme formato emitido pelo pacote oficial @vercel/config. Resolve a variável
+  na plataforma sem serializar a chave no config. Pacote instalado para inspeção
+  e removido; nenhuma nova dependência mantida. Teste de hospedagem reforçado.
+- **Verificação:** dez testes de hospedagem aprovados, zero falhas. Suíte completa
+  anterior com 72 aprovados. Bootstrap e health/db reais passaram no Render;
+  frontend, login/cookies, upload e persistência ainda aguardam validação.
+- **Documentação:** cada Markdown registra seu papel: contexto/regras no AGENTS,
+  operação no README, arquitetura na mestre, evidências/limites em TESTES e
+  prompts/decisões neste histórico. Sessão de computador teve uma interrupção
+  automática por identificação incerta da URL; retomada após pedido do usuário.
+
+### Registro IA-38 — Publicação verificada, ambientes independentes e histórico de upgrades
+
+- **Data de referência:** 2026-12-08.
+- **Prompts posteriores do estudante, transcritos sem correção:**
+  > OQUE DEVO FAZER? JA ESTA FUNCIONANDO? COMO TESTAR?
+
+  > NAO CONSIGO LOGAR EM ADMIN, QUAL A SENHA
+
+  > nessa versao hospedada, todos os dados foram resetados certo? e a versao local do main ainda esta funcionando? e continua com os dados?
+
+  > perfeito, agora preciso que voce atualize os arquivos, principalmente o readme se ainda nao fez, situando que o projeto tem tanto a versao local quanto a versao hospedada, tambem adicione o link da versao hospeadada, agora preciso que voce crie um arquivo .md chamado "UPGRADES DO PROJETO" onde cita todas as melhorias que nos fizemos no decorrer do projeto desde a primeira versao que era apenas com as demosnracoes, a hospedagem tambem conta como uma melhoria, e lembrese de atualizar todos os arquivos md conforme funcao de cada um, quando terminar me avise
+- **Evidências posteriores ao registro IA-37:** correção do proxy publicada em
+  7db285953a0677c0f6d34114b720ccde776151e0, autoria Wendell-Aurelio, coautoria e
+  committer Rafael. Vercel marcou Ready e atribuiu o domínio
+  https://ferramenta-compartilhada.vercel.app/. Backend permaneceu Live em b61be32;
+  deploy automático Render Off, produção Vercel acompanhando feature/hospedagem.
+- **Verificação da nuvem:** tela de login carregou; administrador autenticou,
+  sessão permaneceu após reload, aba administrativa consultou o usuário e
+  notificações mostraram estado vazio. Perfil abriu. Um atalho inseriu caractere
+  extra na senha durante o provisionamento; incidente explicado e correção
+  manual orientada, sem confirmação posterior. Não reproduzir credenciais aqui.
+  Seleção de foto interrompida pela ferramenta por URL incerta; upload não aprovado.
+- **Esclarecimento sobre os dados:** não houve reset do banco local. Supabase
+  foi criado com estrutura nova e bootstrap do administrador, sem seed/importação.
+  Bancos não sincronizam; dados cadastrados posteriormente na nuvem não foram
+  contados nesta revisão. A main foi preservada; a pasta/processos locais estavam
+  em feature/hospedagem, portanto não foi alegado um novo ensaio da main.
+- **Consulta local somente leitura:** Docker PostgreSQL saudável, 4 usuários,
+  6 ferramentas e 11 reservas. API local health/db e frontend 5173 responderam
+  HTTP 200. Consulta remota confirmou main/tag em 3904b50 e feature em 7db2859.
+  Primeiro acesso ao executável Docker foi bloqueado pela sandbox; consulta
+  repetida com a permissão do ambiente, sem alteração de dados/volumes.
+- **Pedido documental atual:** cinco Markdown próprios existentes em docs;
+  árvore Git limpa antes de editar. Mantida a centralização da documentação,
+  criado docs/UPGRADES DO PROJETO.md com etapas desde o MVP demonstrativo,
+  autenticação, perfil, reputação, moderação, notificações e hospedagem.
+- **Distribuição das informações:** README apresenta link público, comparação
+  dos ambientes, uso e execução local; mestre atualiza arquitetura e retomada;
+  TESTES registra cenários observados e pendências; AGENTS orienta continuidade;
+  este registro conserva prompts/decisões; UPGRADES sintetiza evolução funcional.
+  Checkpoints antigos foram preservados e identificados como históricos.
+- **Validação e limites:** alteração apenas documental; não repetida a suíte
+  funcional, não alterados código, .env, credenciais, banco ou serviços. Conferidos
+  seis Markdown e 29 links locais válidos; diff sem erros de whitespace.
+  Permanecem pendentes os testes completos
+  da nuvem e a correção administrativa mencionada. Sem novo commit/push nesta
+  etapa: o pedido atual solicita atualizar os arquivos e avisar ao terminar.
+
+### Registro IA-39 — Atualização documental nas duas branches
+
+- **Data:** 2026-12-08.
+- **Prompt exato do estudante:**
+  > atualize os arquivos md nas duas branchs
+- **Interpretação e escopo:** atualizar e registrar os seis Markdown em main e
+  feature/hospedagem, com commit próprio em cada branch. A ampliação para main
+  é expressa e limitada à documentação; não autoriza merge de código da feature,
+  mudança funcional, alteração da tag, credenciais, dados ou novo push.
+- **Estado inicial:** feature/hospedagem ativa em 7db2859, com os cinco Markdown
+  alterados e UPGRADES DO PROJETO.md novo, todos produzidos no IA-38. Main em
+  3904b50, sem outra cópia de trabalho. Alterações pendentes preservadas.
+- **Método:** worktree temporário de main, separado da pasta principal, para
+  editar somente docs sem trocar código sob os processos locais. Main mantém
+  instalação local/cinco migrações/59 testes históricos; feature conserva guia
+  de nuvem/seis migrações/72 testes históricos. Link público e evolução global
+  disponíveis nas duas, com alcance de cada branch explicitado.
+- **Autoria:** manter Wendell-Aurelio como autor, Rafael como coautor explícito
+  e committer, sem alterar configuração global ou reescrever histórico anterior.
+- **Preservação/verificação:** seis Markdown por branch; 29 links locais válidos
+  na feature e 26 na main, sem links quebrados ou erros de whitespace. Conferidos
+  arquivos fora de docs com os commits-base 3904b50 e 7db2859 e confirmar a tag
+  no commit original. Não executar testes no banco hospedado nem repetir suíte
+  por mudanças somente de texto. Hashes finais conferidos após criar os commits.
+- **Publicação:** commits locais; nenhum push, merge ou deploy solicitado nesta etapa.
