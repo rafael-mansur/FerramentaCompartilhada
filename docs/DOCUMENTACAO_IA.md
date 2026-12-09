@@ -3,9 +3,9 @@
 **Projeto:** FerramentaCompartilhada  
 **Disciplina:** Laboratório de Programação — Ciência da Computação / UNIFACVEST  
 **Versão deste registro:** 1.8 — histórico global na branch main
-**Atualizado em:** 08/12/2026  
+**Atualizado em:** 09/12/2026
 **Período documentado:** concepção, ambiente, implementação do MVP, melhorias solicitadas e revisão da documentação  
-**Status atual:** main conserva o código-base 3904b50 e a tag permanece nesse commit; feature/hospedagem publicada até 7db2859 na última conferência. Site https://ferramenta-compartilhada.vercel.app/ publicado; API Live, health/db, login e sessão após reload verificados. Bancos independentes; upload/fluxo completo pendentes. IA-39 autoriza documentação nas duas branches, com commits locais somente de Markdown, sem merge/push.
+**Status atual:** main conserva o código-base 3904b50 e a tag permanece nesse commit; feature/hospedagem publicada até 7db2859 na última conferência. Site público ativo; bancos independentes e testes completos pendentes. IA-39 registrado localmente em main 73ba779 e feature 1bc3e4a. IA-40 autoriza acesso administrativo de avaliação no README e novo commit hospedagem nas duas branches, sem push/merge. Login/sessão/logout HTTP validados em 09/12/2026.
 
 > **LEIA PRIMEIRO — IMPORTANTE PARA OUTRAS IAs.** Este arquivo documenta como a IA foi usada: prompts, propostas, refinamentos, decisões e evidências. Não substitui a [documentação-mestre](DOCUMENTACAO_MESTRE.md). Todos os Markdown foram reunidos em docs por solicitação do estudante; referências à raiz em registros anteriores descrevem os caminhos usados na época. As seções iniciais e os Apêndices A–C são históricos; os registros IA-09 em diante relatam a implementação inspecionada/executada. O edital original em PDF é citado no histórico, mas não foi localizado nesta pasta. Não afirmar que ele foi conferido diretamente nesta revisão. Nunca confundir uma sugestão com uma ação executada ou um teste técnico com aprovação manual da dupla.
 
@@ -87,6 +87,7 @@ A tabela facilita localizar problema, iteração e decisão no formato do trabal
 | Implantar API e corrigir proxy Vercel | IA-37 | Certificado oficial configurado; transform passou a referenciar o segredo pelo ambiente | API Live e health/db aprovado; correção publicada como 7db2859 e 10 testes de hospedagem aprovados. |
 | Registrar publicação, ambientes independentes e upgrades | IA-38 | Conciliar evidências posteriores ao commit, esclarecer dados locais/nuvem e substituir estados atuais desatualizados | Site público e login/reload verificados; banco local preservado; cinco Markdown atualizados e histórico criado, sem novo envio Git. |
 | Atualizar documentação nas duas branches | IA-39 | Pedido amplia o alcance à main somente para Markdown; cópia de trabalho isolada preserva processos ativos | Commits documentais independentes, contexto/testes de cada branch preservados, sem merge/push ou alteração de tag. |
+| Disponibilizar acesso do professor e preparar entrega | IA-40 | Autorizada exceção da credencial acadêmica no README; teste do login publicado e revisão das pendências antigas | Login/sessão/logout HTTP 200; seis Markdown revisados por branch e commits de título hospedagem preparados, sem push. |
 
 ---
 
@@ -1866,3 +1867,38 @@ Não foi possível iniciar a API: listen EADDRINUSE: address already in use 127.
   no commit original. Não executar testes no banco hospedado nem repetir suíte
   por mudanças somente de texto. Hashes finais conferidos após criar os commits.
 - **Publicação:** commits locais; nenhum push, merge ou deploy solicitado nesta etapa.
+
+### Registro IA-40 — Acesso do professor e commits finais de hospedagem
+
+- **Data:** 2026-12-09.
+- **Prompt exato do estudante:**
+  > adicione o login do adm em alguma arquivo md, acho que no readme, para o professor poder testar, depois disso atualize os arquivos .md verificando se faltou adicionar algo, faça um ultimo commit com titulo, hospedagem, e prepare para subir para o git a modificacao nas duas branchs
+- **Autorização:** incluir no README o e-mail e a senha da conta administrativa
+  hospedada para avaliação do professor. Exceção explícita à regra anterior de
+  não documentar senhas; limitada a essa conta acadêmica, sem revelar .env,
+  conexão do banco, chaves Supabase/proxy ou credenciais dos provedores.
+  Nenhuma senha foi redefinida. Somente o README contém o valor.
+- **Estado inicial:** feature/hospedagem ativa em 1bc3e4a, main em 73ba779;
+  ambos commits documentais IA-39 locais, preservados. Remoto consultado:
+  feature em 7db2859, main/tag em 3904b50. Não há envio remoto nesta preparação.
+- **Teste de acesso:** credencial incluída foi usada por HTTP no domínio público;
+  login 200, auth/eu 200 e logout 200. Só a sessão própria do teste foi encerrada,
+  sem penalidades, cadastros ou alterações nos registros. Tentativa inicial de
+  rede bloqueada na sandbox, repetida com permissão. Senha/cookies não impressos.
+- **Revisão:** seis Markdown de cada branch, mantendo o código/contagem de
+  migrações e evidências próprios. Corrigido texto do README que ainda descrevia
+  hospedagem como futura e melhorias posteriores ao login como somente locais.
+  AGENTS registra a exceção autorizada; mestre separa acesso da aplicação de
+  infraestrutura; TESTES registra os HTTP; UPGRADES inclui a preparação acadêmica.
+- **Git:** usar worktree temporário da main; registrar novo commit com título
+  exato hospedagem em cada branch, autor Wendell-Aurelio e coautor/committer
+  Rafael. Não reescrever os commits IA-39, fazer merge, force, trocar tag ou push.
+  Pedido prepara as duas branches para envio posterior, sem publicá-las agora.
+- **Limites:** suíte completa não repetida por documentação; última completa
+  da feature com 72 testes e main com 59 históricos. Teste HTTP de avaliação
+  comprova acesso/sessão/logout, não upload, persistência após redeploy ou fluxo
+  completo. Código e dados locais permanecem preservados.
+
+- **Conferência final:** seis Markdown por branch; 31 links locais válidos na
+  feature e 28 na main. Credencial somente no README; diff e preservação do código
+  conferidos. Quebras de linha normalizadas; sem repetir testes funcionais.

@@ -2,7 +2,7 @@
 
 **Subtítulo:** Especificação funcional e técnica, registro das decisões, plano de desenvolvimento e contexto para agentes de IA  
 **Versão:** 1.9 — documentação da base local e referência à hospedagem
-**Atualização:** 08/12/2026  
+**Atualização:** 09/12/2026
 **Situação atual:** esta main mantém o código local de 3904b50, cinco migrações e 59 testes históricos. IA-39 autoriza somente Markdown nas duas branches, sem merge/push. Site https://ferramenta-compartilhada.vercel.app/ usa feature/hospedagem, com adaptações próprias; bancos local/Supabase independentes. Tag de segurança intocada. Evidências e limites em TESTES.md; evolução global em UPGRADES DO PROJETO.md.
 **Disciplina:** Laboratório de Programação, Ciência da Computação, UNIFACVEST  
 
@@ -1264,3 +1264,17 @@ docs idêntico à base. A tag não inclui .env, banco ou imagens locais.
 Consulte [README.md](README.md), [TESTES.md](TESTES.md) e o histórico global em
 [UPGRADES DO PROJETO.md](<UPGRADES DO PROJETO.md>). Para implementar nuvem,
 trabalhar na feature/hospedagem, sem interpretar este contexto como merge aprovado.
+
+## 25. Avaliação acadêmica e preparação final — IA-40
+
+O [README](README.md) contém site, e-mail e senha da conta administrativa hospedada para o
+professor, por autorização expressa. É um acesso ao sistema, independente do
+administrador local e das credenciais de PostgreSQL/Supabase/proxy.
+O papel ADMIN permite consultar usuários/denúncias e aplicar moderação com motivo;
+o roteiro orienta usar contas de teste. Somente o README guarda a credencial.
+
+Em 09/12/2026, login, consulta de sessão e logout passaram por HTTP no domínio
+Vercel. Isso valida o acesso informado, sem comprovar o fluxo inteiro da interface.
+Os seis Markdown de cada branch foram revisados conforme seu código. IA-39 já
+foi registrado em commits locais; IA-40 solicita novo commit de título hospedagem
+em cada branch e preparação para envio. Sem merge, alteração da tag ou push.

@@ -1,7 +1,7 @@
 # UPGRADES DO PROJETO
 
 **Projeto:** FerramentaCompartilhada
-**Atualização:** 08/12/2026
+**Atualização:** 09/12/2026
 
 Este documento apresenta a evolução do primeiro MVP acadêmico com perfis de
 demonstração até o sistema com contas reais, reputação, administração e hospedagem.
@@ -206,15 +206,25 @@ Upload real e persistência após redeploy continuam pendentes de validação.
 - Testes cresceram junto das funcionalidades: última suíte completa com
   72 aprovações; após corrigir o proxy, os 10 testes de hospedagem passaram.
   Testes da API usam contas/registros próprios e preservam os dados anteriores.
-- Segredos, dependências, gerados e uploads permanecem fora do versionamento.
+- Credenciais de infraestrutura, dependências, gerados e uploads permanecem fora
+  do versionamento. No IA-40, a equipe autorizou somente o acesso administrativo
+  de avaliação no README para o professor.
+
+### Acesso para avaliação e revisão final
+
+O [README](README.md) das duas branches passou a informar o login administrativo da versão
+hospedada e um roteiro para o professor. Em 09/12/2026, login, consulta da sessão
+e logout foram validados por HTTP; somente a sessão desse teste foi encerrada.
+Commits locais IA-39 preservados; preparação final IA-40 solicita título
+`hospedagem` nas duas branches, sem merge/push ou mudança no código.
 
 ## 13. Limites e próximos refinamentos
 
 O sistema está publicado, mas isso não comprova todos os fluxos de produção.
 Faltam concluir testes de fotos/capas, cadastro e fluxo completo de reservas,
-avaliações, denúncias/moderação, logout, inspeção detalhada de cookies/headers/IP,
-persistência após redeploy e revisão em celular. A correção da senha administrativa
-foi orientada ao responsável e ainda não teve conclusão confirmada.
+avaliações, denúncias/moderação, inspeção detalhada de cookies/headers/IP,
+persistência após redeploy e revisão em celular. Login, sessão e logout foram
+validados por HTTP no IA-40; nenhuma troca de senha foi executada.
 
 Recuperação de senha por e-mail, pagamentos integrados e chat não foram
 implementados. Não são tratados aqui como melhorias entregues. O histórico

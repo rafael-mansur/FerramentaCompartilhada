@@ -4,13 +4,17 @@
 ## Projeto
 FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de ferramentas.
 
-## Estado atual — 08/12/2026
+## Estado atual — 09/12/2026
+- IA-40: usuário autorizou e-mail/senha do administrador hospedado no README para avaliação do professor. Essa é a única exceção de documentação de senha; não copiar credenciais de banco, Supabase/proxy, provedores ou .env. Manter o valor somente no bloco de avaliação do README.
+- Criar novo commit de título exato hospedagem em cada branch, Wendell autor e Rafael coautor/committer. Preservar commits IA-39 (main 73ba779, feature 1bc3e4a). Preparar envio, sem executar push, merge, force ou mudar tag/código.
+- Em 09/12/2026, login/auth-eu/logout do acesso de avaliação retornaram HTTP 200. Encerrada só a sessão do teste; nenhuma senha redefinida ou penalidade aplicada.
+
 - IA-39: esta branch main conserva o código local de 3904b50 e recebe apenas atualização dos seis Markdown por pedido explícito. Não copiar código de hospedagem, fazer merge, reset, alterar tag ou publicar sem autorização.
 - Ambiente público: https://ferramenta-compartilhada.vercel.app/, implantado a partir de feature/hospedagem. Configuração Vercel/Render, sexta migração RLS e testes de nuvem pertencem somente à feature; esta main tem cinco migrações e 59 testes históricos.
 - Banco Docker local preservado, independente do Supabase. Última consulta no computador: 4 usuários, 6 ferramentas e 11 reservas, serviços locais HTTP 200; realizada com a feature ativa, sem novo ensaio da main.
 - Tag backup-pre-hospedagem-2026-12-08 intocada em 3904b50f3119b306d90d694e6c559f44c228e4e3. Commits documentais posteriores não mudam o código dessa base nem equivalem a backup de banco/.env/uploads.
 - O pedido de atualizar nas duas branches autoriza commits locais somente de Markdown. Manter Wendell-Aurelio autor e Rafael coautor/committer conforme preferência vigente; não executar push nesta etapa.
-- Site/login administrativo/sessão após reload verificados na nuvem; upload e fluxo completo pendentes. Correção da senha administrativa foi orientada e ainda não confirmada; não registrar valores nos documentos.
+- Site/login administrativo/sessão após reload verificados na nuvem; upload e fluxo completo pendentes. Acesso acadêmico validado e documentado por autorização IA-40, sem redefinir senha.
 
 - Evolução autorizada para sistema funcional: cadastro e login reais substituem perfis demo.
 - Cadastro exige nome, e-mail único, telefone e senha (8–100 caracteres); interface informa somente o mínimo de 8.
@@ -60,7 +64,7 @@ FerramentaCompartilhada — marketplace de aluguel e empréstimo gratuito de fer
 4. Explique as principais alterações realizadas.
 5. Execute testes sempre que possível.
 6. Não altere os requisitos sem autorização.
-7. Não envie senhas ou arquivos .env ao GitHub.
+7. Não envie .env, chaves de infraestrutura ou senhas ao GitHub; a exceção expressa do IA-40 limita-se à credencial acadêmica do administrador hospedado no README.
 8. Não faça commits nem push sem autorização.
 9. Atualize DOCUMENTACAO_IA.md com o uso efetivo da IA.
 10. Diferencie funcionalidades planejadas das já implementadas.

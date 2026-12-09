@@ -1,6 +1,27 @@
-# Verificação atual — 08/12/2026
+# Verificação atual — 09/12/2026
 
-## Documentação nas duas branches — IA-39
+## Acesso do professor e revisão final — IA-40
+
+- Conta administrativa hospedada documentada somente no README, por pedido da
+  equipe. E-mail/senha de avaliação não são credenciais de banco ou provedores.
+- Teste HTTP real em 09/12/2026, no domínio público da Vercel: POST login 200,
+  GET auth/eu 200, POST logout 200. Encerrada somente a sessão criada para o teste;
+  nenhuma advertência, suspensão ou mudança de conta aplicada.
+- Primeiro acesso de rede bloqueado pela sandbox; teste repetido com permissão
+  do ambiente. Valores de senha/cookies não impressos nas saídas.
+- Atualização dos seis Markdown nas duas branches, com revisão das afirmações
+  antigas que ainda tratavam hospedagem como futura e das regras de credenciais.
+  Mantida exceção limitada ao acesso acadêmico do README.
+- Esta etapa prepara dois commits de título hospedagem, sem push/merge. Testes
+  funcionais completos não foram repetidos: código, banco e migrações não mudaram.
+  Upload, persistência após redeploy e fluxo completo da nuvem continuam pendentes.
+
+- Revisão documental: seis Markdown por branch, 31 links locais válidos na feature
+  e 28 na main; nenhum link quebrado. Credencial acadêmica presente somente no
+  README; nenhum arquivo fora de docs alterado em relação à base de cada branch.
+  Quebras de linha normalizadas e diff sem erros de whitespace.
+
+## Histórico — documentação nas duas branches — IA-39
 
 Esta main mantém o código de 3904b50: cinco migrações, última suíte completa com
 59 testes aprovados e build registrado antes da hospedagem. Nenhuma suíte foi
